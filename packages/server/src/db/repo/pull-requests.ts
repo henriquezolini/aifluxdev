@@ -21,6 +21,7 @@ const COLUMNS = {
   syncedAt: "synced_at",
   order: "sort_order",
   requires: "requires",
+  comments: "comments",
 };
 const SELECT = `SELECT ${selectList(COLUMNS, "pull_requests")},
   (SELECT json_group_array(task_key ORDER BY position) FROM pull_request_tasks
@@ -30,7 +31,7 @@ const INSERT = insertInto("pull_requests", COLUMNS);
 const UPDATE = `UPDATE pull_requests SET ${assignments(COLUMNS, ["id"])} WHERE id = :id`;
 
 const read = (row: Row): PullRequest =>
-  pullRequestSchema.parse(decode(row, { json: ["taskKeys"], bool: ["hasConflict"] }));
+  pullRequestSchema.parse(decode(row, { json: ["taskKeys", "comments"], bool: ["hasConflict"] }));
 
 export function pullRequestRepo(db: Database) {
   const select = (where: string, params: Params) =>

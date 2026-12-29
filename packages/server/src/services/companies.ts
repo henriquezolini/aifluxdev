@@ -69,7 +69,9 @@ export async function toolsOf(ctx: Context, id: string): Promise<Result<ToolsRep
     answerOf(listClaudePlugins(existsSync(rootPath) ? rootPath : ctx.home)),
   ]);
   const plugins = claude.status === "ok" ? readPluginInstalls(claude.output) : null;
+  const accounts = gh.status === "ok" ? gh.output.matchAll(/account ([\w-]+)/g) : [];
   return ok({
+    githubAccounts: [...new Set([...accounts].map(([, name = ""]) => name))],
     github: gh.status === "ok" ? "pronto" : gh.status === "recusado" ? "sem_login" : gh.status,
     claude: plugins ? "pronto" : claude.status === "ausente" ? "ausente" : "sem_resposta",
     plugins: plugins ?? [],

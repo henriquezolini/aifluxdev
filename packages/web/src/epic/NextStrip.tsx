@@ -134,6 +134,13 @@ export function NextStrip({
         </Button>
       );
     }
+    if (code === "revisar_comentarios") {
+      return (
+        <Button variant="primary" onClick={() => onOpen({ kind: "comentarios" })}>
+          Revisar comentários
+        </Button>
+      );
+    }
     if (!isMarking || !step) return null;
     return (
       <Button variant="primary" loading={mark.isPending} onClick={() => mark.mutate(step)}>
@@ -199,6 +206,11 @@ export function NextStrip({
               ? "1 pergunta espera sua resposta"
               : `${waiting} perguntas esperam sua resposta`}
           </a>
+        </p>
+      )}
+      {claude?.code === "analisar_comentarios" && headline !== claude && (
+        <p className="max-w-prose">
+          Com o comando ao lado, o Claude vai {claude.title.toLowerCase().replace(" pr", " PR")}.
         </p>
       )}
       {answers > 0 && (ready || headline?.code !== "ler_pedido") && (

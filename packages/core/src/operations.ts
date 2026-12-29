@@ -2,7 +2,11 @@ import { requireSession, requireYou } from "./actor-rules.ts";
 import type { Actor } from "./model/actor.ts";
 import { ok, type Result, refuse } from "./result.ts";
 
-type OperationRule = { who: "voce" | "sessao" | "ambos"; label: string; condition: string };
+type OperationRule = {
+  who: "voce" | "sessao" | "ambos" | "qualquer";
+  label: string;
+  condition: string;
+};
 
 export const OPERATIONS = {
   createCompany: {
@@ -104,9 +108,21 @@ export const OPERATIONS = {
     condition: "`em_producao` só com os passos da subida conferidos; em lote, só pela conferência",
   },
   syncPullRequest: {
-    who: "ambos",
+    who: "qualquer",
     label: "Atualizar PR pelo GitHub",
     condition: "não muda PR `em_producao`, título nem descrição",
+  },
+  analyzeComments: {
+    who: "sessao",
+    label: "Analisar comentários de PR",
+    condition:
+      "comentário sem resposta de PR aberto; `procede` exige o bug; nada é publicado ainda",
+  },
+  concludeComments: {
+    who: "voce",
+    label: "Decidir comentários de PR",
+    condition:
+      "publica as respostas aprovadas; bug marcado para agora volta o épico para `executar`, e a resposta dele espera a correção",
   },
   registerSession: {
     who: "sessao",
@@ -125,7 +141,7 @@ export function requireOperator(name: OperationName, actor: Actor, ref: string):
     const session = requireSession(actor, label, ref);
     return session.ok ? ok(true) : session;
   }
-  if (actor.kind !== "sistema") return ok(true);
+  if (who === "qualquer" || actor.kind !== "sistema") return ok(true);
   return refuse(
     "autor_nao_permitido",
     `${label} é feito por uma sessão ou por quem usa o painel.`,

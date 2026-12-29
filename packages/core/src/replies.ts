@@ -78,6 +78,7 @@ export type RepositoryState = RepositoryInfo & {
 };
 export type FolderReport = { path: string; isEmpty: boolean; repositories: number };
 export type ToolsReport = {
+  githubAccounts: string[];
   github: "pronto" | "sem_login" | "ausente" | "sem_resposta";
   claude: "pronto" | "ausente" | "sem_resposta";
   plugins: InstalledPlugin[];

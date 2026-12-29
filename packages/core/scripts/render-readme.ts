@@ -16,6 +16,7 @@ const ACTORS = {
   voce: "você",
   sessao: "sessão",
   ambos: "sessão ou você",
+  qualquer: "sessão, você ou o painel, sozinho",
   claude: "Claude",
   terceiros: "terceiros",
 } as const;

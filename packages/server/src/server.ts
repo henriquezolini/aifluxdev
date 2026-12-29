@@ -11,6 +11,8 @@ import { createStore, type Store } from "./db/store.ts";
 import { createGitReader, type GitReader } from "./git/git.ts";
 import { createLog } from "./logger.ts";
 import { createOracleRunner, ORACLE_SETTINGS, type OracleSettings } from "./oracle/runner.ts";
+import type { Context } from "./services/context.ts";
+import { watchPullRequests } from "./services/pr-watch.ts";
 
 export interface RunningServer {
   url: string;
@@ -71,23 +73,24 @@ export async function startServer(
       settings: { ...ORACLE_SETTINGS, ...chosen },
     });
     runner.recover();
-    handler = createApp(
-      {
-        home: config.home,
-        db: opened,
-        store,
-        bus,
-        git,
-        oracle: runner,
-        syncTries: new Map(),
-        now: timestamp,
-      },
-      {
-        token,
-        webDir: config.webDir,
-        log,
-      },
-    ).fetch;
+    const ctx: Context = {
+      home: config.home,
+      db: opened,
+      store,
+      bus,
+      git,
+      oracle: runner,
+      syncTries: new Map(),
+      now: timestamp,
+    };
+    const watcher = watchPullRequests(ctx, (error) =>
+      log(`leitura dos PRs falhou: ${String(error)}`),
+    );
+    handler = createApp(ctx, {
+      token,
+      webDir: config.webDir,
+      log,
+    }).fetch;
 
     const { port } = server.address() as AddressInfo;
     return {
@@ -96,6 +99,7 @@ export async function startServer(
       store,
       stop: async () => {
         stopBackup();
+        await watcher.stop();
         handler = starting;
         await runner.close();
         await closeServer();

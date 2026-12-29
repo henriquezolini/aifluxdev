@@ -11,6 +11,7 @@ export * from "./event.ts";
 export * from "./oracle.ts";
 export * from "./pendency.ts";
 export * from "./phase.ts";
+export * from "./pr-comment.ts";
 export * from "./pull-request.ts";
 export * from "./release.ts";
 export * from "./repo-usage.ts";

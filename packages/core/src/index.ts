@@ -36,6 +36,7 @@ export * from "./oracle-text.ts";
 export * from "./order-rules.ts";
 export * from "./pendency-rules.ts";
 export * from "./phase-trail.ts";
+export * from "./pr-comments.ts";
 export * from "./publication.ts";
 export * from "./pull-request-rules.ts";
 export * from "./reference.ts";

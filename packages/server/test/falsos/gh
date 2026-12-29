@@ -2,6 +2,37 @@
 if [ -n "$FALSO_GH_LOG" ]; then
   printf '%s\n' "$*" >> "$FALSO_GH_LOG"
 fi
+case "$1 $2" in
+  "auth token")
+    case " $FALSO_GH_CONTAS " in
+      *" $6 "*) echo "token-de-$6"; exit 0 ;;
+    esac
+    echo "no oauth token found" >&2
+    exit 1
+    ;;
+  "auth status")
+    if [ -n "$FALSO_GH_CONTAS" ]; then
+      for conta in $FALSO_GH_CONTAS; do
+        echo "  ✓ Logged in to github.com account $conta (keyring)"
+      done
+      exit 0
+    fi
+    ;;
+  "api --hostname")
+    if [ "$4" = graphql ]; then
+      case "$8" in
+        *"$FALSO_GH_PR") cat "$FALSO_GH_COMENTARIOS" 2>/dev/null; exit $? ;;
+      esac
+      exit 1
+    fi
+    if [ -n "$FALSO_GH_ENVIADAS" ]; then
+      printf '%s\t%s\t%s\n' "$GH_TOKEN" "$6" "$8" >> "$FALSO_GH_ENVIADAS"
+      echo '{}'
+      exit 0
+    fi
+    exit 1
+    ;;
+esac
 if [ -n "$FALSO_GH_ARQUIVO" ] && [ -f "$FALSO_GH_ARQUIVO" ]; then
   cat "$FALSO_GH_ARQUIVO"
   exit 0

@@ -39,6 +39,7 @@ export type DraftReply = {
   saveCommand: string;
 };
 export type PullRequestReply = Changed & WithActions<{ pullRequest: PullRequest }>;
+export type CommentsReply = WithActions<{ pullRequests: PullRequest[] }>;
 export type SyncReply = PullRequestReply & { read: boolean };
 export type ReleaseReply = Changed & WithActions<{ release: Release }>;
 export type ReleaseDetail = WithActions<{

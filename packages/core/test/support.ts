@@ -2,6 +2,7 @@ import { expect } from "vitest";
 import {
   type Actor,
   type Bug,
+  type CommentAnalysis,
   type Company,
   type Criterion,
   companySchema,
@@ -13,6 +14,7 @@ import {
   type EpicSnapshot,
   type GitFacts,
   type Pendency,
+  type PrComment,
   type PullRequest,
   type Refusal,
   type Release,
@@ -193,6 +195,32 @@ export const pr = (patch: Partial<PullRequest> = {}): PullRequest => ({
   syncedAt: null,
   order: null,
   requires: null,
+  comments: [],
+  ...patch,
+});
+
+export const prComment = (patch: Partial<PrComment> = {}): PrComment => ({
+  id: "l1",
+  source: "linha",
+  replyTo: 1,
+  author: "revisora",
+  isBot: false,
+  body: "Falta conferir o limite.",
+  path: "src/login.ts",
+  line: 32,
+  url: "https://github.com/exemplo/api/pull/1#discussion_r1",
+  createdAt: "2026-05-04T09:00:00.000Z",
+  analysis: null,
+  note: null,
+  ...patch,
+});
+
+export const analysis = (patch: Partial<CommentAnalysis> = {}): CommentAnalysis => ({
+  result: "nao_procede",
+  reason: "Já é conferido na rota",
+  reply: "A rota já confere.",
+  bugKey: null,
+  status: "proposta",
   ...patch,
 });
 

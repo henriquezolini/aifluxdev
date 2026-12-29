@@ -58,7 +58,17 @@ export const EVENT_GROUPS = {
     label: "Documentos",
     types: ["documento_gravado", "referencia_descrita", "referencia_removida"],
   },
-  prs: { label: "Pull requests", types: ["pr_registrado", "pr_editado", "pr_lido_do_github"] },
+  prs: {
+    label: "Pull requests",
+    types: [
+      "pr_registrado",
+      "pr_editado",
+      "pr_lido_do_github",
+      "comentarios_analisados",
+      "comentarios_decididos",
+      "comentario_respondido",
+    ],
+  },
   subida: {
     label: "Subida",
     types: [

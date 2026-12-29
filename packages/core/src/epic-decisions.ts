@@ -26,6 +26,7 @@ import {
   nextAction,
   returnReason,
 } from "./next-action.ts";
+import { commentsToAnalyze, commentsToReview } from "./pr-comments.ts";
 import type { Result } from "./result.ts";
 import { firstUndone, type MarkableSteps } from "./step-rules.ts";
 
@@ -151,6 +152,8 @@ export function epicDecisions(snapshot: NextActionSnapshot, now: Timestamp): Epi
       isPlacedFor(epic, spec.transition) &&
       !(name === "voltar-para-execucao" && epic.phase === "conferir"),
   );
+  const hasReview = epic.phase !== "conferir" && commentsToReview(pullRequests).length > 0;
+  const isAnalyzing = epic.phase === "publicar" && commentsToAnalyze(pullRequests).length > 0;
   const mustReturn = returnReason(pullRequests) !== "";
   const blockedActions: BlockedActions = {};
   for (const [name, spec] of placed) {
@@ -163,9 +166,11 @@ export function epicDecisions(snapshot: NextActionSnapshot, now: Timestamp): Epi
     if (!tried.ok) blockedActions["marcar-passo"] = tried.message;
   }
   const placeOf = (name: PhaseDecisionName, { place }: DecisionSpec): DecisionPlace => {
-    if (!mustReturn) return place;
+    const demoted = place === "principal" ? "secundaria" : place;
+    if (hasReview) return demoted;
+    if (!mustReturn) return isAnalyzing ? demoted : place;
     if (name === "voltar-para-execucao") return "principal";
-    return place === "principal" ? "secundaria" : place;
+    return demoted;
   };
   const available = placed
     .filter(([name]) => name !== "encerrar" || blockedActions.encerrar === undefined)

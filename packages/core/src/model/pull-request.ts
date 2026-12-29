@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { prCommentSchema } from "./pr-comment.ts";
 import {
   epicKeySchema,
   positiveIntSchema,
@@ -35,6 +36,7 @@ export const pullRequestSchema = z.object({
   syncedAt: timestampSchema.nullable(),
   order: z.int().nullable(),
   requires: z.string().nullable(),
+  comments: z.array(prCommentSchema),
 });
 
 export type PullRequest = z.infer<typeof pullRequestSchema>;

@@ -1,5 +1,10 @@
 import {
+  COMMENT_RESULT_LABELS,
   type Company,
+  commentsAwaitingFix,
+  commentsToAnalyze,
+  commentsToReview,
+  type FoundComment,
   PR_STATE_LABELS,
   type PullRequest,
   RELEASE_STATUS_LABELS,
@@ -24,6 +29,7 @@ import type { Flux } from "../flux.ts";
 import { pullRequestState, stepLine } from "../render/epics.ts";
 import { joined, plural } from "../render/tasks.ts";
 import type {
+  CommentsReply,
   EpicDetail,
   PullRequestReply,
   ReleaseReply,
@@ -43,6 +49,23 @@ async function companyOf(flux: Flux, epicKey?: string): Promise<Company> {
 
 const describe = (pr: PullRequest): string =>
   joined(`${pr.repo}, ${pr.branch}`, pullRequestState(pr), `id ${pr.id}`, pr.url);
+
+const commentLines = ({ pr, comment }: FoundComment): string[] => {
+  const { id, path, line, author, url, body, analysis, note } = comment;
+  const place = path === null ? null : `${path}${line === null ? "" : `:${line}`}`;
+  return [
+    joined(id, describe(pr)),
+    joined(`de ${author}`, place, url),
+    ...body.split("\n").map((text) => `  > ${text}`),
+    ...(note === null ? [] : [`  Observação de quem usa o painel: ${note}`]),
+    ...(analysis === null
+      ? []
+      : [
+          `  ${joined(COMMENT_RESULT_LABELS[analysis.result], analysis.bugKey)}: ${analysis.reason}`,
+          `  Resposta proposta: ${analysis.reply || "nenhuma"}`,
+        ]),
+  ];
+};
 
 export const publishCommands: readonly Command[] = [
   {
@@ -122,6 +145,53 @@ export const publishCommands: readonly Command[] = [
         ? "Lido do GitHub:"
         : "Não foi lido do GitHub: o gh não respondeu, ou não tem acesso. O que estava guardado:";
       return { data, next, lines: [head, describe(data.pullRequest)] };
+    },
+  },
+  {
+    name: "pr comentarios",
+    args: [EPIC],
+    run: async (flux, input) => {
+      const epic = input.get("epico");
+      const { data, next } = await flux.api.read<EpicDetail>(`/epicos/${epic}`);
+      const groups = [
+        { title: "Para analisar:", found: commentsToAnalyze(data.pullRequests) },
+        { title: "À espera da correção:", found: commentsAwaitingFix(data.pullRequests) },
+        {
+          title: "Analisados, à espera de decisão na tela:",
+          found: commentsToReview(data.pullRequests),
+        },
+      ].filter(({ found }) => found.length > 0);
+      const lines =
+        groups.length === 0
+          ? [`Nenhum comentário sem resposta nos PRs abertos de ${epic}.`]
+          : groups.flatMap(({ title, found }) => [title, ...found.flatMap(commentLines)]);
+      return {
+        data: groups.flatMap(({ found }) => found.map(({ comment }) => comment)),
+        next,
+        lines,
+        anyLength: true,
+      };
+    },
+  },
+  {
+    name: "pr analisar",
+    args: [EPIC],
+    options: { arquivo: required },
+    run: async (flux, input) => {
+      const epic = input.get("epico");
+      const body = flux.inputFile("analise", input);
+      const { data, next } = await flux.api.write<CommentsReply>(
+        `/epicos/${epic}/comentarios/analise`,
+        body,
+      );
+      const count = plural(body.comments.length, "comentário analisado", "comentários analisados");
+      return {
+        data,
+        next,
+        lines: [
+          `${count}. Nada foi publicado: a decisão é de quem usa o painel, na página de ${epic}.`,
+        ],
+      };
     },
   },
   {

@@ -6,7 +6,8 @@ export type Panel =
   | { kind: "documento"; type: DocType; anchor?: string }
   | { kind: "pedir" }
   | { kind: "pedido"; key: string }
-  | { kind: "bugs" };
+  | { kind: "bugs" }
+  | { kind: "comentarios" };
 
 export const documentOf = ({ target }: Action): DocType | null =>
   target?.kind === "documento" ? ((target.ref.split("/")[1] as DocType | undefined) ?? null) : null;
@@ -31,6 +32,7 @@ export function panelFor(
   if (!action) return null;
   if (action.code === "decidir_bugs_abertos" || action.code === "escolher_bugs")
     return { kind: "bugs" };
+  if (action.code === "revisar_comentarios") return { kind: "comentarios" };
   if (action.target?.kind === "pendencia") return { kind: "pendencia", key: action.target.ref };
   if (action.target?.kind === "pedido") return { kind: "pedido", key: action.target.ref };
   const type = documentOf(action);

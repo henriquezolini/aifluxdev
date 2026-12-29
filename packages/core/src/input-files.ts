@@ -1,5 +1,6 @@
 import {
   bugInputSchema,
+  commentAnalysisBatchSchema,
   discardBatchSchema,
   epicStepsSchema,
   type InputOf,
@@ -178,6 +179,43 @@ export const INPUT_FILES = {
     notes: [
       "Só em pedido sobre Bugs globais (EP-0), e só bug a fazer ou bloqueado, cada um com o motivo.",
       "Nada é descartado ao gravar: quem usa o painel aprova um a um, ou todos de uma vez.",
+    ],
+  },
+  analise: {
+    schema: commentAnalysisBatchSchema,
+    list: "comentarios",
+    fields: {
+      comentarios: {
+        name: "comments",
+        fields: {
+          comentario: "id",
+          resultado: "result",
+          motivo: "reason",
+          resposta: "reply",
+          bug: "bugKey",
+        },
+      },
+    },
+    example: [
+      {
+        comentario: "l101",
+        resultado: "procede",
+        bug: "B-1",
+        motivo: "O limite só é checado depois da consulta, em login.ts:32",
+        resposta: "Procede: a checagem do limite passa a vir antes da consulta.",
+      },
+      {
+        comentario: "c102",
+        resultado: "nao_procede",
+        motivo: "A própria rota já exige o login, em rotas.ts:14",
+        resposta: "A rota já exige login (rotas.ts:14), e há teste para a chamada sem token.",
+      },
+    ],
+    notes: [
+      "comentario: o código que aparece em flux pr comentarios EP.",
+      "resultado: procede (com o bug registrado), nao_procede, duvida, sem_resposta (elogio, aviso automático) ou corrigido (a correção já está no PR).",
+      "motivo é para quem usa o painel, com arquivo:linha. resposta é o texto que vai para o GitHub.",
+      "Nada é publicado ao gravar: quem usa o painel aprova cada resposta.",
     ],
   },
   passos: {

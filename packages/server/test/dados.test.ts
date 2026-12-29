@@ -247,6 +247,7 @@ test("migrações: banco do zero, segunda partida não reaplica, e os dados fica
       { name: "007-agente.sql" },
       { name: "008-pedidos.sql" },
       { name: "009-descartes.sql" },
+      { name: "010-comentarios-de-pr.sql" },
     ]);
     expect(antes.modo).toMatchObject({ journal_mode: "wal" });
     const segundo = await iniciarServidorDeTeste({ home });
@@ -295,6 +296,8 @@ test("banco de antes dos agentes: a tarefa já assumida continua com a conversa"
     const banco = new DatabaseSync(join(home, "flux.db"));
     banco.exec("ALTER TABLE tasks DROP COLUMN agent");
     banco.exec("DROP TABLE requests");
+    banco.exec("ALTER TABLE pull_requests DROP COLUMN comments");
+    banco.exec("ALTER TABLE companies DROP COLUMN github_account");
     banco.exec("DELETE FROM schema_migrations WHERE name >= '007'");
     banco.close();
 
@@ -315,15 +318,15 @@ test("backup: um por dia, com os dados, e só os 14 últimos ficam", async () =>
   const home = await mkdtemp(join(tmpdir(), "flux-teste-"));
   const db = openDatabase(home, MIGRATIONS_DIR);
   try {
-    await writeFile(join(home, "backups", "antes-da-migracao-009.db"), "");
+    await writeFile(join(home, "backups", "antes-da-migracao-010.db"), "");
     for (let dia = 1; dia <= 16; dia++) backupOfTheDay(db, home, new Date(2026, 0, dia, 12));
     const caminho = backupOfTheDay(db, home, new Date(2026, 0, 16, 18));
     const nomes = (await readdir(join(home, "backups"))).sort();
     expect(nomes).toHaveLength(BACKUPS_KEPT + 1);
-    expect(nomes).toContain("antes-da-migracao-009.db");
+    expect(nomes).toContain("antes-da-migracao-010.db");
     expect(nomes[1]).toBe("flux-2026-01-03.db");
     const copia = new DatabaseSync(caminho);
-    expect(copia.prepare("SELECT count(*) AS n FROM schema_migrations").get()).toEqual({ n: 9 });
+    expect(copia.prepare("SELECT count(*) AS n FROM schema_migrations").get()).toEqual({ n: 10 });
     copia.close();
   } finally {
     db.close();

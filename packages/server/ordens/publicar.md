@@ -17,12 +17,28 @@ Leia o roteiro de deploy: {{roteiro}}
 {{#se jaPublicado}}
 O épico já passou por aqui. Não abra outro PR para a branch que já tem:
 - faça push das branches que ganharam commit;
-- responda no GitHub a cada comentário de revisão{{#se respostas}}, com o texto guardado em {{respostas}}{{/se}};
+{{#se respostas}}
+- comentário de revisão que tem texto guardado em {{respostas}} e ainda está sem resposta no GitHub: responda com ele;
+{{/se}}
+{{#se respondeNoGitHub}}
+- responda no GitHub a cada comentário de revisão;
+{{/se}}
+{{#se haCorrigidos}}
+- não responda no GitHub aos comentários abaixo: a resposta sai pela tela, com a minha aprovação;
+{{/se}}
 - se a descrição deixou de bater com o diff, atualize no GitHub (gh pr edit) e registre de novo, com flux pr registrar {{ep}} e o mesmo endereço;
 - PR novo, só para repositório que ainda não tem.
 {{/se}}
 {{#se primeiraVez}}
 Um PR por repositório, contra a {{principal}}, com gh pr create.
+{{/se}}
+{{#se haCorrigidos}}
+
+Estes comentários esperavam uma correção. Depois do push, confira cada um na branch enviada, escreva o texto final da resposta, dizendo o que mudou e em qual commit, e grave com resultado corrigido: flux arquivo novo analise.json e flux pr analisar {{ep}} --arquivo caminho. Os textos inteiros: flux pr comentarios {{ep}}. Se a correção não entrou, diga isso no texto.
+{{#cada corrigidos}}
+- {{linha}}
+{{/cada}}
+
 {{/se}}
 Registre cada um: flux pr registrar {{ep}} --repo pasta --url endereço --branch branch --titulo "título" --arquivo caminho --ordem 1. Se um PR depende de outro, diga em --exige "o que precisa estar no ar antes".
 Sem remoto no GitHub ou sem acesso pelo gh, não invente PR: registre uma pendência de publicação dizendo o que falta.

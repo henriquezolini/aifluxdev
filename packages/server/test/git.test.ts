@@ -251,7 +251,13 @@ test("valor que viraria opção ou caminho é recusado sem executar o git", asyn
 
 test("lista fechada: só estes subcomandos, sem travas e com --end-of-options", async () => {
   expect(COMMAND_TIMEOUT_MS).toBe(5000);
-  expect(GH_COMMANDS).toEqual({ view: ["pr", "view"], auth: ["auth", "status"] });
+  expect(GH_COMMANDS).toEqual({
+    view: ["pr", "view"],
+    auth: ["auth", "status"],
+    token: ["auth", "token", "--hostname", "github.com", "--user"],
+    comments: ["api", "--hostname", "github.com", "graphql"],
+    reply: ["api", "--hostname", "github.com", "--method", "POST"],
+  });
   expect(CLAUDE_COMMANDS).toEqual({ plugins: ["plugin", "list", "--json"] });
   expect(Object.values(GIT_COMMANDS).map(([comando, opcao]) => `${comando} ${opcao}`)).toEqual([
     "for-each-ref --format=%(HEAD)%00%(objectname)%00%(refname)",

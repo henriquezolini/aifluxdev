@@ -68,6 +68,7 @@ Dependências novas em `@flux/web`: `react-router`, `@tanstack/react-query`, `lu
 | Padrão de commit | Texto curto: formato e tipos aceitos. Vem com `tipo(codigo): assunto` |
 | Padrão de PR | Lista editável das seções obrigatórias (acrescentar, remover, reordenar com botões de subir e descer), a orientação de cada uma e os termos proibidos. Vem preenchido com o padrão da etapa 02. Uma pré-visualização mostra o esqueleto de PR resultante |
 | Não citar a ferramenta em código, commit e PR | Ligado por padrão |
+| Conta do GitHub | Com qual conta do `gh` o painel lê os PRs e publica as respostas aprovadas. Lista as contas com login na máquina; vazio usa a ativa. Só em Configuração |
 | Exigir código da tarefa em bug global | Desligado por padrão. Ligado, um bug global só é assumido com o código preenchido (o número dele no Jira) |
 
 Ao criar: o servidor cria o `EP-0` e os documentos da empresa `visao-geral`, `regras` e `guia-testes` (este a partir de um modelo com as seções: Ambiente local, Como rodar os testes de cada repositório, Navegador, Dados de teste, Armadilhas conhecidas).

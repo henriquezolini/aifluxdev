@@ -170,16 +170,20 @@ const isWebLink = (url: string): boolean =>
 
 const FIX_DESCRIPTION = "corrija a descrição e confira: flux pr conferir --arquivo corpo.md";
 
+export const toolTermsIn = (text: string, { hideToolInArtifacts }: Company): string[] =>
+  hideToolInArtifacts
+    ? TOOL_TERMS.filter(({ pattern }) => pattern.test(text)).map(({ label }) => label)
+    : [];
+
 function missingInText(
   { title, description }: Pick<PullRequestDraft, "title" | "description">,
-  { prStandard, hideToolInArtifacts }: Company,
+  company: Company,
 ): Missing[] {
+  const { prStandard } = company;
   const text = withoutAccents(`${title}\n${description}`);
   const forbidden = [
     ...prStandard.forbiddenTerms.filter((term) => text.includes(withoutAccents(term))),
-    ...(hideToolInArtifacts
-      ? TOOL_TERMS.filter(({ pattern }) => pattern.test(text)).map(({ label }) => label)
-      : []),
+    ...toolTermsIn(text, company),
   ];
   const problems = [
     ...(description.trim()

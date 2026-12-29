@@ -37,7 +37,13 @@ export const test = base.extend<{ painel: Painel }, { modelo: string }>({
     const arquivoDoGh = join(modelo, "..", `gh-${testId}.json`);
     const servidor = await iniciarServidorCompilado({
       modelo,
-      env: { FALSO_GH_ARQUIVO: arquivoDoGh },
+      env: {
+        FALSO_GH_ARQUIVO: arquivoDoGh,
+        FALSO_GH_COMENTARIOS: `${arquivoDoGh}.comentarios`,
+        FALSO_GH_ENVIADAS: `${arquivoDoGh}.enviadas`,
+        FALSO_GH_PR: "/41",
+        FALSO_GH_CONTAS: "pessoal trabalho",
+      },
     });
     const voce = await clienteDe(servidor);
     const { rootPath: pasta } = await voce<Company>("GET", `/empresas/${EMPRESA}`);

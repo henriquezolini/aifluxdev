@@ -15,6 +15,7 @@ const COLUMNS = {
   commitPattern: "commit_pattern",
   prStandard: "pr_standard",
   bugRequiresCode: "bug_requires_code",
+  githubAccount: "github_account",
   archivedAt: "archived_at",
 };
 const SELECT = `SELECT ${selectList(COLUMNS, "companies")} FROM companies`;

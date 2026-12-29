@@ -17,6 +17,12 @@ import type { Session } from "./model/session.ts";
 import type { Timestamp } from "./model/shared.ts";
 import type { Bug, Task, TaskSummary } from "./model/task.ts";
 import { holdsTask, openPendencies } from "./pendency-rules.ts";
+import {
+  commentsToAnalyze,
+  commentsToReview,
+  type FoundComment,
+  hasCommentWork,
+} from "./pr-comments.ts";
 import { isInProduction, publicationOrder } from "./publication.ts";
 import type { ReleaseSnapshot } from "./release-machine.ts";
 import { approvalEffect } from "./situation.ts";
@@ -180,7 +186,7 @@ const answeredRequests = ({ requests }: NextActionSnapshot): EpicRequest[] =>
 function problemsOf(pr: PullRequest): string[] {
   if (pr.state !== "aberto") return [];
   return [
-    ...(pr.reviewState === "mudancas_pedidas" ? ["mudanças pedidas"] : []),
+    ...(pr.reviewState === "mudancas_pedidas" && !hasCommentWork(pr) ? ["mudanças pedidas"] : []),
     ...(pr.checks === "falhando" ? ["verificação falhando"] : []),
     ...(pr.hasConflict ? ["conflito com a principal"] : []),
   ];
@@ -247,8 +253,17 @@ function openBugs(snapshot: EpicSnapshot): Bug[] {
   return snapshot.tasks.filter(isOpenEpicBug);
 }
 
-const bugsToChoose = ({ epic, tasks }: EpicSnapshot): Task[] =>
-  tasks.filter((task) => awaitsChoice(epic, task)).sort(byOrder);
+const authorsOf = (found: readonly FoundComment[]): string =>
+  [...new Set(found.map(({ comment }) => comment.author))].join(", ");
+
+function bugsToChoose({ epic, tasks, pullRequests }: EpicSnapshot): Task[] {
+  const inComments = new Set(
+    commentsToReview(pullRequests).map(({ comment }) => comment.analysis?.bugKey),
+  );
+  return tasks
+    .filter((task) => awaitsChoice(epic, task) && !inComments.has(task.key))
+    .sort(byOrder);
+}
 
 const withoutChoices = (snapshot: EpicSnapshot, ...statuses: Task["status"][]): Task[] =>
   withStatus(snapshot, ...statuses).filter((task) => !awaitsChoice(snapshot.epic, task));
@@ -310,6 +325,32 @@ const EPIC_ACTIONS = {
         target: documentTarget(snapshot.epic.key, "plano-executivo"),
       },
     ],
+  },
+  analisar_comentarios: {
+    actor: "claude",
+    role: "publicar",
+    command: follow,
+    build: ({ snapshot }) => {
+      const found = commentsToAnalyze(snapshot.pullRequests);
+      return [
+        {
+          title: `Analisar ${plural(found.length, "comentário do PR", "comentários do PR")}`,
+          detail: `De ${authorsOf(found)}. O Claude confere cada um no código, registra bug do que procede e escreve a resposta, que só é publicada com a sua aprovação.`,
+        },
+      ];
+    },
+  },
+  revisar_comentarios: {
+    actor: "voce",
+    build: ({ snapshot }) => {
+      const found = commentsToReview(snapshot.pullRequests);
+      return [
+        {
+          title: `Revisar ${plural(found.length, "comentário do PR", "comentários do PR")}`,
+          detail: `De ${authorsOf(found)}. O Claude já analisou. Escolha o que corrigir e aprove as respostas.`,
+        },
+      ];
+    },
   },
   pedir_revisao: {
     actor: "voce",
@@ -646,6 +687,10 @@ const isFree =
 
 const hasOpenBugs = (snapshot: NextActionSnapshot) => openBugs(snapshot).length > 0;
 const needsReturn = ({ pullRequests }: NextActionSnapshot) => returnReason(pullRequests) !== "";
+const hasNewComments = ({ pullRequests }: NextActionSnapshot) =>
+  commentsToAnalyze(pullRequests).length > 0;
+const hasNoComments = (snapshot: NextActionSnapshot) =>
+  !hasNewComments(snapshot) && commentsToReview(snapshot.pullRequests).length === 0;
 const canExecute = (snapshot: NextActionSnapshot) =>
   withStatus(snapshot, "doing").length > 0 || startable(snapshot).length > 0;
 
@@ -667,6 +712,16 @@ export const NEXT_ACTION_RULES: readonly NextActionRule<EpicActionCode, EpicView
     condition: "Pendência aberta de dependência externa",
     codes: ["aguardar_terceiros"],
     applies: ({ snapshot }) => externalPendencies(snapshot).length > 0,
+  },
+  {
+    place: "qualquer, menos `conferir`",
+    condition: "Comentário de PR já analisado, à espera da sua decisão",
+    codes: ["revisar_comentarios"],
+    applies: ({ snapshot: { epic, pullRequests } }) =>
+      epic.kind === "normal" &&
+      epic.closedAt === null &&
+      epic.phase !== "conferir" &&
+      commentsToReview(pullRequests).length > 0,
   },
   {
     place: "planejar / trabalho",
@@ -704,6 +759,16 @@ export const NEXT_ACTION_RULES: readonly NextActionRule<EpicActionCode, EpicView
       "Da segunda rodada em diante, há bug a fazer que não impede a entrega e que você ainda não escolheu",
     codes: ["escolher_bugs"],
     applies: at("executar", null, (snapshot) => bugsToChoose(snapshot).length > 0),
+  },
+  {
+    place: "executar / trabalho",
+    condition: "PR aberto com comentário sem resposta e nenhuma tarefa em andamento",
+    codes: ["analisar_comentarios"],
+    applies: at(
+      "executar",
+      null,
+      (snapshot) => hasNewComments(snapshot) && withStatus(snapshot, "doing").length === 0,
+    ),
   },
   {
     place: "executar / trabalho",
@@ -775,15 +840,25 @@ export const NEXT_ACTION_RULES: readonly NextActionRule<EpicActionCode, EpicView
   },
   {
     place: "publicar / entregue",
-    condition: "—",
-    codes: ["enviar_pedido"],
-    applies: at("publicar", "entregue"),
+    condition: "PR aberto com comentário sem resposta",
+    codes: ["analisar_comentarios"],
+    applies: at("publicar", "entregue", hasNewComments),
   },
   {
     place: "publicar / entregue",
-    condition: "Sem pendência de subida",
+    condition: "Sem comentário de PR a analisar ou a revisar",
+    codes: ["enviar_pedido"],
+    applies: at("publicar", "entregue", hasNoComments),
+  },
+  {
+    place: "publicar / entregue",
+    condition: "Sem pendência de subida nem comentário de PR a analisar ou a revisar",
     codes: ["iniciar_subida"],
-    applies: at("publicar", "entregue", isFree("subida")),
+    applies: at(
+      "publicar",
+      "entregue",
+      (snapshot) => hasNoComments(snapshot) && isFree("subida")(snapshot),
+    ),
   },
   {
     place: "subir",
@@ -808,6 +883,12 @@ export const NEXT_ACTION_RULES: readonly NextActionRule<EpicActionCode, EpicView
     condition: "Passo feito e não conferido",
     codes: ["conferir_passo"],
     applies: at("subir", null, inStep("conferir")),
+  },
+  {
+    place: "subir",
+    condition: "PR aberto com comentário sem resposta",
+    codes: ["analisar_comentarios"],
+    applies: at("subir", null, hasNewComments),
   },
   {
     place: "subir",

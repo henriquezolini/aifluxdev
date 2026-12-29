@@ -1,11 +1,14 @@
 import {
   type Action,
   awaitsChoice,
+  commentsAwaitingFix,
+  commentsToAnalyze,
   commitGuide,
   DOC_TYPE_LABELS,
   EPIC_TRANSITIONS,
   type Epic,
   type EpicRequest,
+  type FoundComment,
   isBlocking,
   isClosedTask,
   keysWithAgents,
@@ -136,12 +139,34 @@ function whatNow(
     : `Não há tarefa aberta. Se o motivo da volta ainda pede trabalho, crie a tarefa antes: flux tarefa criar ${epic.key} --arquivo caminho. Se já foi feito, siga para "Como terminar".`;
 }
 
+const isReadByPanel = (pullRequests: NextActionSnapshot["pullRequests"]) =>
+  pullRequests.every(({ state, syncedAt }) => state !== "aberto" || syncedAt !== null);
+
+const commentLine = ({ pr, comment }: FoundComment): string =>
+  joined(
+    comment.id,
+    `PR ${pr.number === null ? "" : `#${pr.number} `}de ${pr.repo}`,
+    pr.branch,
+    comment.path && `${comment.path}${comment.line === null ? "" : `:${comment.line}`}`,
+    `de ${comment.author}`,
+    comment.analysis?.bugKey,
+    comment.note && `minha observação: ${oneLine(comment.note)}`,
+  );
+
+const analyzing = ({ snapshot, company }: OrderScene): Values => ({
+  comentarios: asLines(commentsToAnalyze(snapshot.pullRequests).map(commentLine)),
+  semFerramenta: company.hideToolInArtifacts,
+});
+
 function answeringPullRequests({ snapshot, company }: OrderScene): string | null {
   const troubled = troubledPullRequests(snapshot.pullRequests);
   if (troubled.length === 0) return null;
+  const isRead = isReadByPanel(snapshot.pullRequests);
   return fillFile("responder-pr", {
     ep: snapshot.epic.key,
     principal: company.mainBranch,
+    comLeitura: isRead,
+    semLeitura: !isRead,
     prs: asLines(
       troubled.map(({ pr, problems }) =>
         joined(
@@ -273,6 +298,7 @@ function publishing(scene: OrderScene): Values {
   const { epic, documents, pullRequests } = snapshot;
   const answers = lastDocument(documents, "anexo", ({ title }) => title === "respostas-prs");
   const lines = repositoryLines(repositories, company.mainBranch);
+  const fixed = commentsAwaitingFix(pullRequests);
   return {
     repositorios: asLines(
       lines.length > 0 ? lines : ["Nenhum: as tarefas não registraram branch."],
@@ -286,6 +312,9 @@ function publishing(scene: OrderScene): Values {
     jaPublicado: pullRequests.length > 0,
     primeiraVez: pullRequests.length === 0,
     respostas: answers && scene.pathOf(answers),
+    respondeNoGitHub: !answers && !isReadByPanel(pullRequests),
+    haCorrigidos: fixed.length > 0,
+    corrigidos: asLines(fixed.map(commentLine)),
     padraoDePr: prStandardText(company, epicExample(epic)),
   };
 }
@@ -344,6 +373,7 @@ const ORDER_OF: Partial<Record<Action["code"], PhaseOrder>> = {
   publicar: { name: "publicar", role: "publicar" },
   definir_passos: { name: "subir", role: "subir" },
   conferir_passo: { name: "subir", role: "subir" },
+  analisar_comentarios: { name: "analisar-comentarios", role: "publicar" },
 };
 
 const VALUES: Record<string, (scene: OrderScene, action: Action) => Values> = {
@@ -353,6 +383,7 @@ const VALUES: Record<string, (scene: OrderScene, action: Action) => Values> = {
   conferir: verifying,
   publicar: publishing,
   subir: deploying,
+  "analisar-comentarios": analyzing,
 };
 
 export function phaseOrder(action: Action): PhaseOrder {

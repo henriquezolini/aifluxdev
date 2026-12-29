@@ -8,7 +8,7 @@ import {
 } from "@flux/core";
 import { Check } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
-import { useFolder } from "../api/queries.ts";
+import { useFolder, useTools } from "../api/queries.ts";
 import { plural } from "../lib/format.ts";
 import { CARD, Disclosure, FormSection } from "../shell/Page.tsx";
 import { Field, Input, Select, Switch, Textarea } from "../ui/Field.tsx";
@@ -204,9 +204,42 @@ function Branches({ draft, errors, onChange }: FieldsProps) {
   );
 }
 
-function Publication({ draft, errors, onChange }: FieldsProps) {
+function GitHubAccount({ draft, savedId, errors, onChange }: FieldsProps & { savedId: string }) {
+  const { data } = useTools(savedId);
+  const chosen = draft.githubAccount;
+  const known = data?.githubAccounts ?? [];
+  const accounts = chosen !== null && !known.includes(chosen) ? [...known, chosen] : known;
+  return (
+    <Field
+      label="Conta do GitHub"
+      hint="Com qual conta o painel lê os PRs e publica as respostas que você aprova. Ela precisa ter acesso aos repositórios desta empresa."
+      error={errors.githubAccount}
+      aside={
+        data && accounts.length === 0
+          ? 'Nenhuma conta encontrada nesta máquina. Veja como entrar em "GitHub e plugin do Claude Code", abaixo.'
+          : undefined
+      }
+    >
+      <Select
+        value={chosen ?? ""}
+        onChange={({ target }) => onChange({ githubAccount: target.value || null })}
+      >
+        <option value="">A que estiver ativa no gh</option>
+        {accounts.map((account) => (
+          <option key={account} value={account}>
+            {account}
+          </option>
+        ))}
+      </Select>
+    </Field>
+  );
+}
+
+function Publication({ savedId, ...props }: FieldsProps) {
+  const { draft, errors, onChange } = props;
   return (
     <div className="space-y-6">
+      {savedId !== null && <GitHubAccount {...props} savedId={savedId} />}
       <Field
         label="Padrão de commit"
         hint="O formato e os tipos aceitos. Com {tipo}, {codigo} e {titulo}, vira um exemplo pronto."
@@ -271,7 +304,13 @@ const PARTS: readonly Part[] = [
     intro: "O formato que o painel cobra antes de registrar um commit ou um PR.",
     summary: ({ commitPattern, prStandard }) =>
       `${commitPattern}, PR com ${plural(prStandard.requiredSections.length, "seção", "seções")}`,
-    fields: ["commitPattern", "prStandard", "hideToolInArtifacts", "bugRequiresCode"],
+    fields: [
+      "githubAccount",
+      "commitPattern",
+      "prStandard",
+      "hideToolInArtifacts",
+      "bugRequiresCode",
+    ],
     Fields: Publication,
   },
 ];

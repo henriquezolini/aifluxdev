@@ -89,6 +89,8 @@ Códigos de saída: `0` ok, `1` recusado por regra, `2` uso errado, `3` painel f
 | `flux pr conferir --arquivo corpo.md` | Valida uma descrição antes de abrir o PR, sem gravar nada |
 | `flux pr registrar EP --repo r --url u --branch b --titulo t --arquivo corpo.md [--ordem n] [--exige "..."] [--tarefa T] [--existente]` | Registra, com a descrição. Recusa pela regra 4c |
 | `flux pr atualizar <id> [--estado e]` | Sem `--estado`, lê pelo `gh` |
+| `flux pr comentarios EP` | Comentários dos PRs abertos à espera de análise, de correção ou da sua decisão |
+| `flux pr analisar EP --arquivo analise.json` | Grava a análise e a resposta proposta. Não publica nada (regra 19b) |
 | `flux repos EP` | Uma linha por repositório mexido: branch, commits, à frente e atrás, PR e estado |
 | `flux subida definir EP --arquivo passos.json` · `flux subida conferir EP n "evidência"` | — |
 | `flux lote ver L` · `flux lote listar` | Bugs do lote, PRs, passos na ordem e o que falta para entregar |

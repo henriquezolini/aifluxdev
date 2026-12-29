@@ -131,6 +131,7 @@ Estas regras ficam no código (`packages/core`), com teste. Não dependem de pro
 18a. De `publicar` e de `subir`, você ou uma sessão, e de `conferir`, uma sessão, devolve o épico para `executar` ("Voltar para execução" ou `flux fase voltar`, motivo obrigatório). A sessão só pode antes do primeiro passo da subida ser marcado como feito: depois disso, parte pode estar em produção, e a decisão é sua. A rodada aumenta, os PRs e os passos já registrados ficam, e o caminho de volta é o normal: executar, conferir, sua aprovação, publicar. É o caminho para mudança pedida em PR, verificação falhando, conflito com a principal e passo de subida que mostrou defeito.
 19. Em `planejar`, `revisar` e `conferir`, a sessão não edita código dos repositórios (o hook bloqueia as ferramentas de edição; os limites estão na seção 7). Em `publicar` e `subir` também não: correção de código, nelas e em `conferir`, exige a volta da regra 18a.
 19a. Da segunda rodada em diante, bug do épico que não é crítico nem alto e que ninguém começou espera a sua escolha: "Corrigir agora" (passa a segurar a entrega) ou "Deixar para depois" (vai para Bugs globais). O Claude segue com o que impede a entrega e com o que você escolheu.
+19b. Comentário sem resposta em PR aberto de um épico é analisado pelo Claude e decidido por você. Ele confere no código, registra bug do que procede e propõe a resposta; nada é publicado sem a sua aprovação na tela. "Corrigir agora" volta o épico para `executar`, e a resposta espera a correção estar no PR, com nova aprovação sua. "Deixar para depois" leva o bug para Bugs globais e responde já. Não vale para PR de lote de bugs globais.
 
 **Histórico**
 
@@ -151,6 +152,8 @@ Uma função pura, `nextAction(épico)`, decide o que a tela e o `flux proximo` 
 | `conferir` em `trabalho` | Claude, **conversa nova** | "Abra uma conversa nova e digite `/flux:seguir EP-12`" |
 | `subir` | Você e Claude, alternando | Próximo passo do roteiro |
 | `publicar` ou `subir`, com PR com mudança pedida, verificação falhando ou conflito | Você | "Voltar para execução" (regra 18a) |
+| Qualquer fase menos `conferir`, com comentário de PR analisado | Você | "Revisar comentários" (regra 19b) |
+| `publicar` entregue, `subir`, ou `executar` sem tarefa em andamento, com comentário de PR sem resposta | Claude | Analisar os comentários, com `/flux:seguir EP-n` |
 | `subir`, tudo conferido, com bug do épico aberto | Você | Decidir cada bug: transferir ou descartar |
 
 "Com sessão ativa" só conta a sessão que pode fazer a ação. A sessão que acabou de entregar a execução não faz a conferência aparecer como "Claude trabalhando".
@@ -197,7 +200,7 @@ packages/web               React 19 + Vite + Tailwind CSS 4
 - **Autor:** a CLI envia a sessão; a tela envia `voce`. Operações que são só suas (aprovar, descartar, resolver pendência) são recusadas quando vêm de sessão.
 - **Arquivos de entrada:** todo arquivo que um comando `flux` recebe (`tarefas.json`, `bug.json`, corpo de PR, rascunho de documento) fica em `$FLUX_HOME/rascunhos/<sessao>/`. A CLI lê o arquivo e envia o conteúdo; o servidor não abre caminho recebido do cliente.
 - **Limites conhecidos e aceitos** (o painel é local e de um usuário só; o risco tratado é o modelo esquecer, não o modelo atacar): a identidade da sessão não é autenticada, então uma sessão que troque `FLUX_SESSION` passa por outra; o hook de parada cobra uma vez e libera; edição de arquivo por comando Bash não passa pelo hook de edição (a regra 15a cobre a conferência); um processo local decidido lê o token da tela. A página Como usar diz isso em uma linha.
-- **Git e GitHub, só leitura:** o servidor lê os repositórios da empresa com `git` (branches, commits, distância da principal) e, se o `gh` estiver instalado e autenticado, lê o estado dos PRs. Nunca escreve: sem `fetch`, `checkout`, `commit`, `push` nem edição de PR. Quem escreve no git e abre PR é o Claude, na conversa.
+- **Git, só leitura; GitHub, leitura e uma escrita só:** o servidor lê os repositórios da empresa com `git` (branches, commits, distância da principal) e, se o `gh` estiver instalado e autenticado, lê o estado e os comentários dos PRs, também sozinho, a cada 5 minutos. A única escrita é a resposta a comentário de PR que você aprovou na tela (regra 19b). Fora isso não escreve: sem `fetch`, `checkout`, `commit`, `push` nem edição de PR. A conta do `gh` pode ser escolhida por empresa; o painel guarda o nome dela, nunca o token. Quem escreve no git e abre PR é o Claude, na conversa.
 - **Claude Code, só leitura e só a seu pedido:** o Oráculo é o único executor. O servidor abre `claude --print` na pasta da empresa com as ferramentas `Read`, `Grep` e `Glob`, sem terminal, edição, internet, MCP, hooks nem plugins, e encerra o processo ao terminar, parar ou desligar. Detalhes e limites em `docs/14-oraculo.md`.
 - **Idioma:** código e identificadores em inglês; tudo que você ou o Claude leem (tela, CLI, ordens, erros) em português, com frases curtas.
 - **Código** sem comentário explicativo; nomes claros no lugar.

@@ -71,18 +71,38 @@ test("ferramentas: gh e plugin, em cada situação", async () => {
   const [gh, claude] = ["gh", "claude"].map((nome) => join(servidor.home, `${nome}.log`));
   vi.stubEnv("FALSO_GH_LOG", gh);
   vi.stubEnv("FALSO_CLAUDE_LOG", claude);
-  expect(await ver()).toEqual({ github: "sem_login", claude: "pronto", plugins: [] });
+  expect(await ver()).toEqual({
+    githubAccounts: [],
+    github: "sem_login",
+    claude: "pronto",
+    plugins: [],
+  });
   expect(await readFile(gh ?? "", "utf8")).toBe("auth status\n");
   expect(await readFile(claude ?? "", "utf8")).toBe(`${pasta}|plugin list --json\n`);
 
   const plugin = { id: "flux@aiflux", scope: "user", version: "0.1.0", enabled: true };
   vi.stubEnv("FALSO_GH_JSON", "ok");
   vi.stubEnv("FALSO_CLAUDE_JSON", JSON.stringify([{ id: "x@y", scope: "user" }, plugin]));
-  expect(await ver()).toEqual({ github: "pronto", claude: "pronto", plugins: [plugin] });
+  expect(await ver()).toEqual({
+    githubAccounts: [],
+    github: "pronto",
+    claude: "pronto",
+    plugins: [plugin],
+  });
   vi.stubEnv("FALSO_CLAUDE_JSON", "outra coisa");
   expect(await ver()).toMatchObject({ claude: "sem_resposta", plugins: [] });
+  vi.stubEnv("FALSO_GH_CONTAS", "pessoal trabalho-1");
+  expect(await ver()).toMatchObject({
+    github: "pronto",
+    githubAccounts: ["pessoal", "trabalho-1"],
+  });
   vi.stubEnv("PATH", "/nada");
-  expect(await ver()).toEqual({ github: "ausente", claude: "ausente", plugins: [] });
+  expect(await ver()).toEqual({
+    githubAccounts: [],
+    github: "ausente",
+    claude: "ausente",
+    plugins: [],
+  });
 });
 
 test("a lista de épicos traz os bugs abertos", async () => {

@@ -1,4 +1,7 @@
 import {
+  commentsAwaitingFix,
+  commentsToAnalyze,
+  commentsToReview,
   PR_CHECKS_LABELS,
   PR_REVIEW_STATE_LABELS,
   PR_STATE_LABELS,
@@ -6,6 +9,7 @@ import {
 } from "@flux/core";
 import { CircleAlert, CircleCheck, CircleDashed, type LucideIcon, RefreshCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
 import { useSyncPullRequests } from "../api/epics.ts";
 import { FormattedText } from "../documents/FormattedText.tsx";
 import { cx } from "../lib/class-names.ts";
@@ -124,6 +128,7 @@ function Row({
           )}
           {hasConflict && <Fact tone="bad">Conflito com a principal</Fact>}
         </p>
+        <CommentCount pullRequest={pullRequest} />
         <p className="text-text-muted">
           {requires && `Antes do merge: ${requires}. `}
           {syncedAt ? (
@@ -139,20 +144,35 @@ function Row({
   );
 }
 
+function CommentCount({ pullRequest }: { pullRequest: PullRequest }) {
+  const parts = [
+    { count: commentsToAnalyze([pullRequest]).length, text: "para o Claude analisar" },
+    { count: commentsToReview([pullRequest]).length, text: "para você revisar" },
+    { count: commentsAwaitingFix([pullRequest]).length, text: "à espera da correção" },
+  ].filter(({ count }) => count > 0);
+  if (parts.length === 0) return null;
+  return (
+    <p className="font-medium">
+      Comentários sem resposta: {parts.map(({ count, text }) => `${count} ${text}`).join(", ")}
+    </p>
+  );
+}
+
 export function PullRequests({
   companyId,
   epicKey,
   pullRequests,
   startsOpen,
+  onReview,
 }: {
   companyId: string;
   epicKey: string;
   pullRequests: readonly PullRequest[];
   startsOpen: boolean;
+  onReview?: () => void;
 }) {
   const sync = useSyncPullRequests(companyId, epicKey);
   const [reading, setReading] = useState<string | null>(null);
-  const [isRefused, setRefused] = useState(false);
   const synced = useRef(new Set<string>());
   const { mutate } = sync;
   const ids = pullRequests.map(({ id }) => id);
@@ -167,11 +187,15 @@ export function PullRequests({
 
   if (pullRequests.length === 0) return null;
   const shown = pullRequests.find(({ id }) => id === reading);
-  const refresh = () =>
-    mutate(
-      { ids, onlyIfStale: false },
-      { onSuccess: (replies) => setRefused([...replies.values()].some((reply) => !reply?.read)) },
+  const isRefused =
+    sync.data !== undefined &&
+    [...sync.data.values()].some(
+      (reply) =>
+        !reply?.read &&
+        (sync.variables?.onlyIfStale === false || reply?.pullRequest.syncedAt === null),
     );
+  const refresh = () => mutate({ ids, onlyIfStale: false });
+  const waiting = commentsToReview(pullRequests).length;
   return (
     <Block
       id="prs"
@@ -179,14 +203,21 @@ export function PullRequests({
       summary={pullRequests.length}
       startsOpen={startsOpen}
       action={
-        <Button icon={RefreshCw} loading={sync.isPending} onClick={refresh}>
-          Atualizar
-        </Button>
+        <>
+          {waiting > 0 && onReview && <Button onClick={onReview}>Revisar comentários</Button>}
+          <Button icon={RefreshCw} loading={sync.isPending} onClick={refresh}>
+            Atualizar
+          </Button>
+        </>
       }
     >
       {isRefused && (
         <p role="status" className="border-b border-border bg-warning-soft px-4 py-2 text-warning">
-          Não deu para ler do GitHub. Confira o acesso em Configuração, em Ferramentas.
+          Não deu para ler do GitHub. A conta usada precisa ter acesso ao repositório:{" "}
+          <Link to={`/${companyId}/configuracao`} className="font-medium underline">
+            escolher a conta em Configuração
+          </Link>
+          .
         </p>
       )}
       <ol className="divide-y divide-border">

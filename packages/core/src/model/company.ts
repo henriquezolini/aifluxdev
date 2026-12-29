@@ -21,6 +21,11 @@ export const companySchema = z.object({
   commitPattern: z.string().default(""),
   prStandard: prStandardSchema,
   bugRequiresCode: z.boolean().default(false),
+  githubAccount: z
+    .string()
+    .regex(/^[A-Za-z0-9][A-Za-z0-9_-]*$/, "não é uma conta do GitHub")
+    .nullable()
+    .default(null),
   archivedAt: timestampSchema.nullable().default(null),
 });
 

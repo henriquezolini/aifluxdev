@@ -204,7 +204,7 @@ describe("leitura do GitHub", () => {
       ...patch,
     });
   const read = (patch: object, current = pr()) =>
-    accepted(applyGitHubReading(current, reading(patch), A, NOW)).pullRequest;
+    accepted(applyGitHubReading(current, reading(patch), null, A, NOW)).pullRequest;
 
   test.each([
     [null, "desconhecido"],
@@ -230,6 +230,7 @@ describe("leitura do GitHub", () => {
           mergeable: "CONFLICTING",
           baseRefName: "develop",
         }),
+        null,
         A,
         NOW,
       ),
@@ -252,10 +253,10 @@ describe("leitura do GitHub", () => {
   test("em produção não volta atrás, e leitura igual não gera evento", () => {
     expect(read({ state: "MERGED" }, pr({ state: "em_producao" })).state).toBe("em_producao");
     const same = accepted(
-      applyGitHubReading(pr({ reviewState: "sem_revisao" }), reading(), A, NOW),
+      applyGitHubReading(pr({ reviewState: "sem_revisao" }), reading(), null, A, NOW),
     );
     expect(same).toMatchObject({ events: [], pullRequest: { syncedAt: NOW } });
-    refused(applyGitHubReading(pr(), reading(), system, NOW), "autor_nao_permitido");
+    accepted(applyGitHubReading(pr(), reading(), null, system, NOW));
   });
 
   test("só link de PR do GitHub é lido", () => {

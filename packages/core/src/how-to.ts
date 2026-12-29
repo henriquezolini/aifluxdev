@@ -39,6 +39,8 @@ const ACTION_LABELS: Record<ActionCode, string> = {
   fazer_passo: "Marquei como feito",
   conferir_passo: "Conferir o passo",
   escolher_bugs: "Escolher o que corrigir agora",
+  analisar_comentarios: "Analisar os comentários do PR",
+  revisar_comentarios: "Revisar os comentários do PR",
   decidir_bugs_abertos: "Decidir os bugs abertos",
   encerrar: "Encerrar épico",
   corrigir_bugs: "Corrigir os bugs da fila",

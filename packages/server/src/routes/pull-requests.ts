@@ -1,10 +1,13 @@
 import {
+  commentAnalysisBatchSchema,
+  concludeCommentsSchema,
   nextStep,
   pullRequestEditSchema,
   pullRequestInputSchema,
   pullRequestSyncSchema,
 } from "@flux/core";
 import { type Route, route } from "../http/route.ts";
+import { concludeEpicComments, saveCommentAnalysis } from "../services/pr-comments.ts";
 import {
   addEpicPullRequest,
   changePullRequest,
@@ -33,6 +36,22 @@ export const pullRequestRoutes: Route[] = [
     async ({ ctx, scope, param, body }) => {
       const input = await body(pullRequestInputSchema);
       return input.ok ? addEpicPullRequest(ctx, scope, param("e"), input.value) : input;
+    },
+  ),
+  route.post(
+    "/epicos/:e/comentarios/analise",
+    "Grava a análise dos comentários de PR e a resposta proposta. Só uma sessão; nada é publicado",
+    async ({ ctx, scope, param, body }) => {
+      const input = await body(commentAnalysisBatchSchema);
+      return input.ok ? saveCommentAnalysis(ctx, scope, param("e"), input.value) : input;
+    },
+  ),
+  route.post(
+    "/epicos/:e/comentarios/concluir",
+    "Aplica as suas decisões sobre os comentários, publica no GitHub as respostas aprovadas e, com bug para agora, volta o épico para Executar. Só você",
+    async ({ ctx, scope, param, body }) => {
+      const input = await body(concludeCommentsSchema);
+      return input.ok ? concludeEpicComments(ctx, scope, param("e"), input.value) : input;
     },
   ),
   route.patch(

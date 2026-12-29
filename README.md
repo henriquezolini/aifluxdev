@@ -22,7 +22,7 @@ A tela, os comandos e as ordens são em português.
 - [pnpm](https://pnpm.io/installation)
 - [Git](https://git-scm.com)
 - [Claude Code](https://code.claude.com/docs), instalado e com login feito
-- Opcional: [GitHub CLI](https://cli.github.com) (`gh`) com login, para o painel ler o estado dos PRs
+- Opcional: [GitHub CLI](https://cli.github.com) (`gh`) com login, para o painel ler os PRs e publicar as respostas a comentários que você aprovar
 
 ## Instalar
 

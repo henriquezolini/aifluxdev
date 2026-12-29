@@ -13,11 +13,13 @@ import type { Company } from "./model/company.ts";
 import type { DeployStep } from "./model/deploy-step.ts";
 import type { Epic } from "./model/epic.ts";
 import type { NewEvent } from "./model/event.ts";
+import type { PrComment } from "./model/pr-comment.ts";
 import type { PullRequest } from "./model/pull-request.ts";
 import type { Release } from "./model/release.ts";
 import type { Timestamp } from "./model/shared.ts";
 import type { Task } from "./model/task.ts";
 import { type OperationName, requireOperator } from "./operations.ts";
+import { commentsToAnalyze, keepAnalyses } from "./pr-comments.ts";
 import { ok, type Result, refuse } from "./result.ts";
 import { stateLabel } from "./situation.ts";
 import { stepsOfKind } from "./step-rules.ts";
@@ -181,6 +183,7 @@ export function registerPullRequest(
       reviewState: "desconhecido",
       hasConflict: false,
       syncedAt: null,
+      comments: [],
       order: order ?? null,
       requires: requires ?? null,
     };
@@ -317,6 +320,7 @@ function reviewOf({ reviewDecision }: GitHubReading): PullRequest["reviewState"]
 export function applyGitHubReading(
   pullRequest: PullRequest,
   reading: GitHubReading,
+  found: PrComment[] | null,
   actor: Actor,
   now: Timestamp,
 ): Result<PullRequestChange> {
@@ -333,8 +337,16 @@ export function applyGitHubReading(
         : reading.mergeable === "CONFLICTING",
     baseBranch: reading.baseRefName,
   });
-  const next = { ...pullRequest, ...patch, syncedAt: now };
-  if (Object.keys(patch).length === 0) return ok({ pullRequest: next, events: [] });
-  const text = { type: "pr_lido_do_github", verb: "atualizado pelo GitHub" };
+  const comments =
+    found === null ? pullRequest.comments : keepAnalyses(pullRequest.comments, found);
+  const next = { ...pullRequest, ...patch, comments, syncedAt: now };
+  const known = new Set(pullRequest.comments.map(({ id }) => id));
+  const news = commentsToAnalyze([next]).filter(({ comment }) => !known.has(comment.id)).length;
+  const isSame = comments.length === known.size && comments.every(({ id }) => known.has(id));
+  if (Object.keys(patch).length === 0 && isSame) return ok({ pullRequest: next, events: [] });
+  const text = {
+    type: "pr_lido_do_github",
+    verb: `atualizado pelo GitHub${news === 0 ? "" : news === 1 ? ", com 1 comentário novo" : `, com ${news} comentários novos`}`,
+  };
   return change(pullRequest, next, patch, text, actor, now);
 }

@@ -1,4 +1,4 @@
-import { type EpicDetail, type Phase, TRACK_LABELS, turnOf } from "@flux/core";
+import { type EpicDetail, hasCommentWork, type Phase, TRACK_LABELS, turnOf } from "@flux/core";
 import { MessageSquareText } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
@@ -9,6 +9,7 @@ import { TextLinksProvider } from "../documents/FormattedText.tsx";
 import { inDocuments } from "../documents/links.ts";
 import { Decisions, EpicBugs, MainDocuments, Objective } from "../epic/Aside.tsx";
 import { BugsDialog } from "../epic/BugsDialog.tsx";
+import { CommentsReview } from "../epic/CommentsReview.tsx";
 import { DecisionDialog } from "../epic/DecisionDialog.tsx";
 import { Deploy } from "../epic/Deploy.tsx";
 import { latestOfType } from "../epic/documents.ts";
@@ -59,7 +60,8 @@ function Overview({ detail, onOpen }: { detail: EpicDetail; onOpen: (panel: Pane
           companyId={epic.companyId}
           epicKey={epic.key}
           pullRequests={detail.pullRequests}
-          startsOpen={isOpen("pullRequests")}
+          startsOpen={isOpen("pullRequests") || detail.pullRequests.some(hasCommentWork)}
+          onReview={() => onOpen({ kind: "comentarios" })}
         />
         <Progress detail={detail} startsOpen={isOpen("progress")} />
         <Repositories
@@ -90,6 +92,7 @@ function OpenPanel({
 }) {
   const { epic, pendencies, tasks, requests, choices, nextActions } = detail;
   if (panel.kind === "bugs") return <BugsDialog detail={detail} onClose={onClose} />;
+  if (panel.kind === "comentarios") return <CommentsReview detail={detail} onClose={onClose} />;
   if (panel.kind === "pendencia") {
     const pendency = pendencies.find(({ key }) => key === panel.key);
     return (

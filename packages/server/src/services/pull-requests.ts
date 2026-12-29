@@ -5,7 +5,6 @@ import {
   type Company,
   descriptionOnGitHub,
   editPullRequest,
-  type GitHubReading,
   GLOBAL_EPIC_KEY,
   isSyncDue,
   ok,
@@ -21,7 +20,7 @@ import {
   requireGitHubLink,
   requireOperator,
 } from "@flux/core";
-import { readPullRequest } from "../git/gh.ts";
+import { accessGitHub, type PullRequestReading, readPullRequest } from "../git/gh.ts";
 import {
   type Context,
   findCompany,
@@ -178,13 +177,13 @@ function saveReading(
   ctx: Context,
   scope: WriteScope,
   id: string,
-  reading: GitHubReading,
+  { reading, comments }: PullRequestReading,
 ): Result<SyncReply> {
   return write(ctx, (record) => {
     const found = findForWrite(ctx, scope, id);
     if (!found.ok) return found;
     const { pullRequest, owner } = found.value;
-    const change = applyGitHubReading(pullRequest, reading, scope.actor, ctx.now());
+    const change = applyGitHubReading(pullRequest, reading, comments, scope.actor, ctx.now());
     if (!change.ok) return change;
     const onGitHub = descriptionOnGitHub(pullRequest, reading);
     return ok({ ...save(ctx, record, owner, change.value), read: true, onGitHub });
@@ -208,7 +207,9 @@ export async function syncPullRequest(
   const lastTry = ctx.syncTries.get(id) ?? pullRequest.syncedAt;
   if (!onlyIfStale || isSyncDue(lastTry, now)) {
     ctx.syncTries.set(id, now);
-    const reading = await readPullRequest(link.value, ctx.home);
+    const access = await accessGitHub(ctx.home, owner.company.githubAccount);
+    const withComments = pullRequest.epicKey !== null && pullRequest.epicKey !== GLOBAL_EPIC_KEY;
+    const reading = access && (await readPullRequest(link.value, access, { withComments }));
     if (reading) return saveReading(ctx, scope, id, reading);
   }
   const nextActions = actionsFor(ctx, owner);

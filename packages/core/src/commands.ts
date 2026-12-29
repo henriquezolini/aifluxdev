@@ -10,6 +10,7 @@ import { verdictSchema } from "./model/epic.ts";
 import { PROPOSAL_ACTIONS, pendencyChangesSchema } from "./model/epic-request.ts";
 import { PENDENCY_KINDS, pendencySchema } from "./model/pendency.ts";
 import { phaseSchema, trackSchema } from "./model/phase.ts";
+import { COMMENT_RESULTS, commentIdSchema } from "./model/pr-comment.ts";
 import { pullRequestSchema } from "./model/pull-request.ts";
 import { SESSION_ROLES } from "./model/session.ts";
 import {
@@ -102,6 +103,7 @@ export const companyEditSchema = z
     commitPattern: z.string(),
     prStandard: prStandardSchema,
     bugRequiresCode: z.boolean(),
+    githubAccount: companySchema.shape.githubAccount.unwrap(),
   })
   .partial();
 
@@ -308,6 +310,32 @@ export const requestAnswerSchema = z.strictObject({
 export const concludeRequestSchema = z.strictObject({
   accepted: z.array(z.union([pendencyKeySchema, bugKeySchema])).default([]),
   answeredAt: timestampSchema,
+});
+export const commentAnalysisBatchSchema = z.strictObject({
+  comments: z
+    .array(
+      z.strictObject({
+        id: commentIdSchema,
+        result: z.enum(COMMENT_RESULTS),
+        reason: title,
+        reply: z.string().default(""),
+        bugKey: bugKeySchema.nullable().default(null),
+      }),
+    )
+    .min(1),
+});
+export const concludeCommentsSchema = z.strictObject({
+  decisions: z
+    .array(
+      z.strictObject({
+        id: commentIdSchema,
+        action: z.enum(["responder", "nao_responder", "reanalisar"]),
+        reply: z.string().optional(),
+        note: z.string().optional(),
+        bug: z.enum(["agora", "depois"]).optional(),
+      }),
+    )
+    .min(1),
 });
 export const noteInputSchema = z.strictObject({ text });
 

@@ -2,22 +2,26 @@ import { describe, expect, test } from "vitest";
 import {
   type Action,
   type Bug,
+  epicDecisions,
   type NextActionSnapshot,
   nextAction,
   nextActionReference,
   nextReleaseAction,
   type Phase,
   type PhaseState,
+  type PrComment,
   type Release,
   type Session,
 } from "../src/index.ts";
 import {
+  analysis,
   bug,
   epic,
   globalEpic,
   NOW,
   pendency,
   pr,
+  prComment,
   release,
   releaseSnapshot,
   request,
@@ -312,6 +316,44 @@ describe("conferir e publicar", () => {
       "voce:responder_pendencia",
       "voce:enviar_pedido",
     ]);
+  });
+
+  test("comentário de PR: o Claude analisa, você revisa, e só então a subida é sugerida", () => {
+    const withComments = (...comments: PrComment[]) => ({
+      pullRequests: [pr({ reviewState: "mudancas_pedidas", comments })],
+    });
+    const fresh = withComments(prComment());
+    const reviewed = withComments(prComment({ analysis: analysis() }));
+    const closed = withComments(prComment({ analysis: analysis({ status: "encerrada" }) }));
+    expect(codes(at("publicar", "entregue", fresh))).toEqual(["claude:analisar_comentarios"]);
+    expect(codes(at("publicar", "entregue", reviewed))).toEqual(["voce:revisar_comentarios"]);
+    expect(codes(at("publicar", "entregue", closed))[0]).toBe("voce:voltar_para_execucao");
+    expect(codes(at("subir", "trabalho", fresh))).toContain("claude:analisar_comentarios");
+    const bugs = { tasks: [bug()] };
+    expect(codes(at("executar", "trabalho", { ...fresh, ...bugs }))[0]).toBe(
+      "claude:analisar_comentarios",
+    );
+    const running = { tasks: [bug({ status: "doing" })] };
+    expect(codes(at("executar", "trabalho", { ...fresh, ...running }))).not.toContain(
+      "claude:analisar_comentarios",
+    );
+    expect(codes(at("conferir", "trabalho", reviewed))).toEqual(["claude:conferir"]);
+    const merged = { pullRequests: [pr({ state: "mergeado", comments: [prComment()] })] };
+    expect(codes(at("publicar", "entregue", merged))).toEqual([
+      "voce:enviar_pedido",
+      "voce:iniciar_subida",
+    ]);
+  });
+
+  test("com comentário a tratar, iniciar a subida deixa de ser o botão principal", () => {
+    const placeOf = (comments: PrComment[]) =>
+      epicDecisions(
+        at("publicar", "entregue", { pullRequests: [pr({ comments })] }),
+        NOW,
+      ).available.find(({ name }) => name === "iniciar-subida")?.place;
+    expect(placeOf([])).toBe("principal");
+    expect(placeOf([prComment()])).toBe("secundaria");
+    expect(placeOf([prComment({ analysis: analysis() })])).toBe("secundaria");
   });
 
   test("PR com problema oferece voltar para execução, com o motivo", () => {
