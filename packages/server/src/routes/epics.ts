@@ -57,7 +57,8 @@ const PHASE_SUMMARIES: Record<PhaseCommandName, string> = {
   veredito: "Dá o veredito da conferência. Sessão que não executou a rodada",
   "aprovar-conferencia": "Aprova a conferência. Só você",
   "devolver-conferencia": "Devolve a conferência, com motivo. Só você",
-  "voltar-para-execucao": "Volta de `publicar` ou `subir` para `executar`, com motivo. Só você",
+  "voltar-para-execucao":
+    "Volta de `publicar` ou `subir` para `executar`, com motivo. Você, ou uma sessão antes do primeiro passo da subida",
   "iniciar-subida": "Inicia a subida. Só você",
   encerrar: "Encerra o épico. Só você",
   reabrir: "Reabre o épico na fase dita, com motivo. Só você",

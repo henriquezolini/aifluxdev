@@ -143,7 +143,8 @@ const ACCEPTED: Record<string, string> = {
 test("cada comando só vale na posição e com o ator da tabela", () => {
   const outcomes: Record<string, string> = {};
   for (const [name, run] of Object.entries(commands)) {
-    const forYou = EPIC_TRANSITIONS[name as keyof typeof commands].who === "voce";
+    const { who } = EPIC_TRANSITIONS[name as keyof typeof commands];
+    const forYou = who !== "sessao";
     for (const phase of PHASES_COMPLETA) {
       for (const phaseState of PHASE_STATES) {
         const state = at(phase, phaseState, {
@@ -163,7 +164,8 @@ test("cada comando só vale na posição e com o ator da tabela", () => {
           ).toContain(result.code);
           collectedRefusals.push(result);
         }
-        for (const wrong of forYou ? [B, system] : [you, system]) {
+        const wrongs = who === "ambos" ? [] : forYou ? [B, system] : [you, system];
+        for (const wrong of wrongs) {
           refused(run(state, wrong), forYou ? "so_voce" : "so_sessao");
         }
       }
@@ -183,7 +185,7 @@ test("o efeito descrito para o README é o destino observado", () => {
 
 test("épico global recusa todo comando de fase", () => {
   for (const [name, run] of Object.entries(commands)) {
-    const forYou = EPIC_TRANSITIONS[name as keyof typeof commands].who === "voce";
+    const forYou = EPIC_TRANSITIONS[name as keyof typeof commands].who !== "sessao";
     const refusal = refused(
       run(snapshot({ epic: globalEpic() }), forYou ? you : A),
       "epico_global_sem_fase",
@@ -563,10 +565,10 @@ describe("regra 18: subir e encerrar", () => {
   });
 });
 
-test("regra 18a: só você volta para execução; a rodada sobe e PRs e passos ficam", () => {
+test("regra 18a: a volta para execução sobe a rodada, e PRs e passos ficam", () => {
   for (const phase of ["publicar", "subir"] as const) {
     const state = at(phase, "trabalho", { pullRequests: [pr()], steps: [step(1, checkedStep)] });
-    refused(returnToExecution(state, { reason: "PR" }, A, NOW), "so_voce");
+    refused(returnToExecution(state, { reason: "PR" }, A, NOW), "subida_em_andamento");
     refused(returnToExecution(state, { reason: " " }, you, NOW), "motivo_obrigatorio");
     const copy = structuredClone(state);
     const change = accepted(returnToExecution(state, { reason: "PR #1" }, you, NOW));
@@ -574,6 +576,22 @@ test("regra 18a: só você volta para execução; a rodada sobe e PRs e passos f
     expect(change.steps).toEqual([]);
     expect(state).toEqual(copy);
   }
+});
+
+test("regra 18a: a sessão volta sozinha até o primeiro passo da subida ser feito", () => {
+  const prep = step(1, { kind: "preparo", doneAt: NOW });
+  const conflict = { reason: "Conflito" };
+  for (const phase of ["publicar", "subir"] as const) {
+    const state = at(phase, "trabalho", { steps: [prep, step(1)] });
+    const { epic: back, events } = accepted(returnToExecution(state, conflict, A, NOW));
+    expect(back).toMatchObject({ phase: "executar", round: 2, verdict: null });
+    expect(events).toMatchObject([{ type: "volta_para_execucao", actor: A }]);
+    refused(returnToExecution(state, conflict, system, NOW), "so_sessao");
+  }
+  const started = at("subir", "trabalho", { steps: [prep, step(1, { doneAt: NOW })] });
+  refused(returnToExecution(started, conflict, A, NOW), "subida_em_andamento");
+  accepted(returnToExecution(started, conflict, you, NOW));
+  refused(returnToExecution(at("conferir", "trabalho"), conflict, A, NOW), "transicao_invalida");
 });
 
 test("reabrir exige motivo e uma fase da trilha", () => {

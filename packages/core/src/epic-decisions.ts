@@ -96,7 +96,7 @@ const PHASE_DECISIONS = {
   "voltar-para-execucao": {
     transition: "returnToExecution",
     code: "voltar_para_execucao",
-    place: "menu",
+    place: "secundaria",
     attempt: (snapshot, now) => returnToExecution(snapshot, ANY_REASON, YOU, now),
   },
   reabrir: {

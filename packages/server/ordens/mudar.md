@@ -26,7 +26,8 @@ A mudança é o texto que eu escrevi junto com esta ordem ("O que eu pedi"). Aqu
 4. O épico está em Conferir, que não recebe tarefa nova. Se é defeito, registre com flux bug criar {{epico}} --arquivo caminho; se é pedido novo, com flux pendencia criar {{epico}} --arquivo caminho.
 {{/se}}
 {{#se depoisDaConferencia}}
-4. O épico já foi conferido, e o código dele não muda mais nesta fase. Se é trabalho, diga que a ação é minha: "Voltar para execução", na página de {{epico}}. Não registre tarefa.
+4. O épico já foi conferido, e o código dele não muda nesta fase. Se é trabalho de código, volte o épico: flux fase voltar {{epico}} "o que mudou". Depois registre a tarefa, com critérios, em flux tarefa criar {{epico}} --arquivo caminho. Os PRs ficam, e o trabalho passa de novo por conferência em outra conversa e pela minha aprovação.
+   Se a volta for recusada porque a subida já começou, não registre tarefa: a decisão é minha, na página de {{epico}}.
 {{/se}}
 {{#se encerrado}}
 4. O épico está encerrado. Se é trabalho, diga que a ação é minha: "Reabrir", na página de {{epico}}. Não registre tarefa.

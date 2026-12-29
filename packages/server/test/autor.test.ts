@@ -65,7 +65,6 @@ test("sessão tentando o que é só seu recebe 403 e onde fazer na tela", async 
     [`/epicos/${epico}/fase/pedir-ajustes`, { text: "x" }],
     [`/epicos/${epico}/fase/aprovar-conferencia`, {}],
     [`/epicos/${epico}/fase/devolver-conferencia`, { reason: "x" }],
-    [`/epicos/${epico}/fase/voltar-para-execucao`, { reason: "x" }],
     [`/epicos/${epico}/fase/iniciar-subida`, {}],
     [`/epicos/${epico}/fase/encerrar`, {}],
     [`/epicos/${epico}/fase/reabrir`, { phase: "executar", reason: "x" }],

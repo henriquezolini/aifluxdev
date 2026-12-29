@@ -109,7 +109,7 @@ export function epicReturns(phases: readonly string[]): PathReturn[] {
     {
       from: returnToExecution.from,
       actor: "voce",
-      text: `"${returnToExecution.label}", com o motivo: PR com mudança pedida ou passo de subida com defeito.`,
+      text: `"${returnToExecution.label}", com o motivo: PR com mudança pedida, conflito ou passo de subida com defeito. Antes do primeiro passo da subida, o Claude também pode voltar.`,
     },
   ] as const;
   return returns

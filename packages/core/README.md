@@ -27,24 +27,24 @@ Este arquivo é gerado do código. Não edite: rode `pnpm --filter @flux/core ru
 
 ## Transições do épico
 
-| Comando                    | Fase / estado                                            | Leva a                                                             | Quem   |
-| -------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------ | ------ |
-| `deliverPhase`             | `planejar`, `revisar`, `executar`, `publicar` / trabalho | entregue; de `executar`, vai para `conferir` / trabalho            | sessão |
-| `requestReview`            | `planejar` / entregue                                    | `revisar` / trabalho                                               | você   |
-| `approvePlan`              | `revisar` / entregue                                     | `executar` / trabalho                                              | você   |
-| `approvePlanWithoutReview` | `planejar` / entregue                                    | `executar` / trabalho                                              | você   |
-| `askPlanChanges`           | `revisar` / entregue                                     | `revisar` / trabalho                                               | você   |
-| `giveVerdict`              | `conferir` / trabalho                                    | entregue; com `nao-pode`, `executar` / trabalho na rodada seguinte | sessão |
-| `approveVerification`      | `conferir` / entregue                                    | `publicar` / trabalho; na trilha simples, `encerrado`              | você   |
-| `rejectVerification`       | `conferir` / entregue                                    | `executar` / trabalho na rodada seguinte                           | você   |
-| `startDeploy`              | `publicar` / entregue                                    | `subir` / trabalho                                                 | você   |
-| `defineEpicSteps`          | `publicar`, `subir`                                      | passos gravados; os já feitos não mudam                            | sessão |
-| `markPrepDone`             | `subir`                                                  | item de preparo marcado                                            | você   |
-| `markStepDone`             | `subir`                                                  | passo feito                                                        | você   |
-| `checkStep`                | `subir`                                                  | passo conferido                                                    | sessão |
-| `returnToExecution`        | `publicar`, `subir`                                      | `executar` / trabalho na rodada seguinte                           | você   |
-| `closeEpic`                | `subir`                                                  | `encerrado`                                                        | você   |
-| `reopenEpic`               | `encerrado`                                              | fase informada / trabalho                                          | você   |
+| Comando                    | Fase / estado                                            | Leva a                                                                                 | Quem           |
+| -------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------- | -------------- |
+| `deliverPhase`             | `planejar`, `revisar`, `executar`, `publicar` / trabalho | entregue; de `executar`, vai para `conferir` / trabalho                                | sessão         |
+| `requestReview`            | `planejar` / entregue                                    | `revisar` / trabalho                                                                   | você           |
+| `approvePlan`              | `revisar` / entregue                                     | `executar` / trabalho                                                                  | você           |
+| `approvePlanWithoutReview` | `planejar` / entregue                                    | `executar` / trabalho                                                                  | você           |
+| `askPlanChanges`           | `revisar` / entregue                                     | `revisar` / trabalho                                                                   | você           |
+| `giveVerdict`              | `conferir` / trabalho                                    | entregue; com `nao-pode`, `executar` / trabalho na rodada seguinte                     | sessão         |
+| `approveVerification`      | `conferir` / entregue                                    | `publicar` / trabalho; na trilha simples, `encerrado`                                  | você           |
+| `rejectVerification`       | `conferir` / entregue                                    | `executar` / trabalho na rodada seguinte                                               | você           |
+| `startDeploy`              | `publicar` / entregue                                    | `subir` / trabalho                                                                     | você           |
+| `defineEpicSteps`          | `publicar`, `subir`                                      | passos gravados; os já feitos não mudam                                                | sessão         |
+| `markPrepDone`             | `subir`                                                  | item de preparo marcado                                                                | você           |
+| `markStepDone`             | `subir`                                                  | passo feito                                                                            | você           |
+| `checkStep`                | `subir`                                                  | passo conferido                                                                        | sessão         |
+| `returnToExecution`        | `publicar`, `subir`                                      | `executar` / trabalho na rodada seguinte; sessão, só antes do primeiro passo da subida | sessão ou você |
+| `closeEpic`                | `subir`                                                  | `encerrado`                                                                            | você           |
+| `reopenEpic`               | `encerrado`                                              | fase informada / trabalho                                                              | você           |
 
 ## Transições do lote de publicação
 

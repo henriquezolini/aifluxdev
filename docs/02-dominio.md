@@ -91,7 +91,7 @@ Recebe o épico e um resumo (`EpicSnapshot`: tarefas, pendências, documentos pr
 | `markPrepDone` | Item de preparo marcado | você | Sem conferência. O primeiro passo só é marcado com todos os itens de preparo marcados |
 | `markStepDone` | Passo feito | você | Em ordem |
 | `checkStep` | Passo conferido, com evidência | sessão | Só passo já feito |
-| `returnToExecution` | `publicar` ou `subir`, em qualquer estado → `executar` em `trabalho`, rodada seguinte, com motivo. PRs e passos ficam | você | 18a |
+| `returnToExecution` | `publicar` ou `subir`, em qualquer estado → `executar` em `trabalho`, rodada seguinte, com motivo. PRs e passos ficam | você; sessão, só antes do primeiro passo feito | 18a |
 | `closeEpic` | → `encerrado` | você | 18: todos os passos conferidos e nenhum bug do épico aberto |
 | `reopenEpic` | `encerrado` → fase informada | você | Motivo obrigatório |
 

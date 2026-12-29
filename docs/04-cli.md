@@ -65,6 +65,7 @@ Códigos de saída: `0` ok, `1` recusado por regra, `2` uso errado, `3` painel f
 | `flux pedido responder S-n --arquivo resposta.md [--propostas propostas.json] [--descartes descartes.json]` | Pode ser repetido até você concluir; vale a última resposta |
 | `flux decisao registrar EP "texto"` | — |
 | `flux fase entregar EP "nota"` | Entrega a fase atual |
+| `flux fase voltar EP "motivo"` | De Publicar ou Subir para Executar, na rodada seguinte. Recusado depois do primeiro passo da subida |
 
 **Executar**
 

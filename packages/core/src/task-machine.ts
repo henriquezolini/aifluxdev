@@ -358,7 +358,7 @@ export function createTask(
     return refuse(
       "fase_sem_trabalho_novo",
       `${epic.key} está em ${PHASE_LABELS[epic.phase]} e não recebe etapa nova.`,
-      `peça para clicar em "Voltar para execução" na tela, em ${epic.key}.`,
+      `volte o épico: flux fase voltar ${epic.key} "motivo". Se a subida já começou, "Voltar para execução" é na tela.`,
     );
   }
   const prepared = prepareCriteria(input.title, input.criteria, actor);
@@ -415,7 +415,7 @@ function requireExecution(epic: Epic): Result<true> {
     return refuse(
       code,
       message,
-      `peça para clicar em "Voltar para execução" na tela, em ${epic.key}.`,
+      `volte o épico: flux fase voltar ${epic.key} "motivo". Se a subida já começou, "Voltar para execução" é na tela.`,
     );
   }
   if (epic.phase === "encerrado") {

@@ -29,7 +29,7 @@ O agente não tem memória desta conversa. O pedido a ele traz:
 {{/se}}
 - as regras da empresa, "Como trabalhar"{{#se corrige}}, "O teste é seu" e "Regras de trabalho"{{/se}}{{#se confere}} e "Refazer o teste é seu"{{/se}}, copiadas uma vez só para um arquivo (flux arquivo novo regras.md), sem o que fala do quadro, e passadas pelo caminho;
 {{#se corrige}}
-- os limites: só esta tarefa; sem push, PR, merge, rebase ou --no-verify; sem lançar outros agentes;
+- os limites: só esta tarefa; sem push, PR, rebase ou --no-verify; sem merge, a não ser trazer a principal para a branch quando a tarefa é essa; sem lançar outros agentes;
 - o que devolver, em até 30 linhas: o que mudou, os arquivos, o hash do commit, cada comando executado com o resultado observado, as dúvidas e os defeitos vistos{{#se bugs}}, e o que o deploy exige{{/se}}. Sem colar log nem arquivo inteiro.
 {{/se}}
 {{#se confere}}

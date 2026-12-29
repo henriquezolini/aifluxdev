@@ -322,6 +322,14 @@ test("pedido sobre bugs globais: a lista inteira e os descartes", async () => {
   expect(visto).toContain("B-2 · Defeito 2 · Só na v1 · Aplicada");
 });
 
+test("fase voltar: exige o motivo e diz por que não vale agora", async () => {
+  const { a } = cena;
+  await criarEpico(await noServidor());
+  await a.errado("fase", "voltar", "EP-1");
+  const recusa = await a.recusado("fase", "voltar", "EP-1", "A principal mudou");
+  expect(recusa.texto).toContain("Voltar para execução não vale agora");
+});
+
 test("arquivo novo: caminho na pasta de entrada da conversa, sem sair dela", async () => {
   const { a, servidor } = cena;
   await criarEpico(await noServidor());

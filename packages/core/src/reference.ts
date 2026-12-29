@@ -206,6 +206,14 @@ export const COMMANDS = [
     audience: "claude",
   },
   {
+    name: "fase voltar",
+    usage: 'flux fase voltar EP "motivo"',
+    summary: "Volta o épico de Publicar ou Subir para Executar, na rodada seguinte.",
+    when: "Quando aparece trabalho de código depois da conferência e a subida não começou.",
+    example: 'flux fase voltar EP-1 "A principal mudou e o PR está em conflito"',
+    audience: "claude",
+  },
+  {
     name: "assumir",
     usage: 'flux assumir T [--agente nome] [--forcar "motivo"]',
     summary: "Assume a tarefa, que passa a Em andamento; com --agente, em nome de um agente.",
@@ -637,6 +645,7 @@ export const COMMAND_GROUPS: readonly { title: string; names: readonly CommandNa
       "pedido responder",
       "decisao registrar",
       "fase entregar",
+      "fase voltar",
     ],
   },
   {

@@ -94,7 +94,8 @@ A mudança é o texto que eu escrevi junto com esta ordem ("O que eu pedi"). Aqu
    O plano: /home/voce/.aiflux/arquivos/exemplo/EP-1/id-5/v1.md
 2. Diga o efeito da mudança: o que ela altera no que já foi decidido, feito ou conferido. Se ela contradiz uma decisão, me mostre as duas antes de registrar.
 3. Se é decisão: flux decisao registrar EP-1 "o que foi decidido".
-4. O épico já foi conferido, e o código dele não muda mais nesta fase. Se é trabalho, diga que a ação é minha: "Voltar para execução", na página de EP-1. Não registre tarefa.
+4. O épico já foi conferido, e o código dele não muda nesta fase. Se é trabalho de código, volte o épico: flux fase voltar EP-1 "o que mudou". Depois registre a tarefa, com critérios, em flux tarefa criar EP-1 --arquivo caminho. Os PRs ficam, e o trabalho passa de novo por conferência em outra conversa e pela minha aprovação.
+   Se a volta for recusada porque a subida já começou, não registre tarefa: a decisão é minha, na página de EP-1.
 
 ## O quadro
 - A situação deste trabalho só existe no quadro, e ele só muda pelo comando flux. Rode cada comando na hora em que a situação muda, não todos no fim.

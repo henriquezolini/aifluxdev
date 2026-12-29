@@ -56,7 +56,7 @@ export type EmptyCommand = Record<string, never>;
 type PhaseRule = {
   from: readonly Phase[];
   state: PhaseState | null;
-  who: "voce" | "sessao";
+  who: "voce" | "sessao" | "ambos";
   label: string;
   effect: string;
 };
@@ -156,9 +156,10 @@ export const EPIC_TRANSITIONS = {
   returnToExecution: {
     from: ["publicar", "subir"],
     state: null,
-    who: "voce",
+    who: "ambos",
     label: "Voltar para execução",
-    effect: "`executar` / trabalho na rodada seguinte",
+    effect:
+      "`executar` / trabalho na rodada seguinte; sessão, só antes do primeiro passo da subida",
   },
   closeEpic: {
     from: ["subir"],
@@ -188,7 +189,7 @@ function describeNext(epic: Epic): string {
   const buttons = rules
     .filter(
       (rule) =>
-        rule.who === "voce" &&
+        rule.who !== "sessao" &&
         rule.from.includes(epic.phase) &&
         (rule.state === null || rule.state === epic.phaseState),
     )
@@ -203,7 +204,7 @@ function enter(epic: Epic, name: EpicCommandName, actor: Actor): Result<string |
   if (rule.who === "voce") {
     const you = requireYou(actor, rule.label, epic.key);
     if (!you.ok) return you;
-  } else {
+  } else if (rule.who === "sessao" || actor.kind !== "voce") {
     const session = requireSession(actor, rule.label, epic.key);
     if (!session.ok) return session;
     sessionId = session.value;
@@ -937,6 +938,14 @@ export function returnToExecution(
   const { epic } = snapshot;
   const started = begin(epic, "returnToExecution", actor);
   if (!started.ok) return started;
+  const hasStarted = stepsOfKind(snapshot.steps, "passo").some(({ doneAt }) => doneAt !== null);
+  if (actor.kind !== "voce" && hasStarted) {
+    return refuse(
+      "subida_em_andamento",
+      `a subida de ${epic.key} já começou, e parte dela pode estar em produção.`,
+      `conte o problema e a volta escrita no roteiro. Quem decide é quem usa o painel, em "Voltar para execução", na tela de ${epic.key}.`,
+    );
+  }
   const reason = requireReason(command.reason, "Voltar para execução", epic.key);
   if (!reason.ok) return reason;
   return ok(

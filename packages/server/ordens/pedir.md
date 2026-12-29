@@ -14,7 +14,7 @@ O pedido {{pedido}}, sobre {{lugar}}, como eu escrevi:
 
 {{texto}}
 
-Faça o que ele pede, e só isso.{{#se sobreEpico}} O trabalho da fase não é seu nesta conversa.{{/se}}
+Faça o que ele pede, e só isso.{{#se sobreEpico}} O trabalho da fase não é seu nesta conversa{{#se depoisDaConferencia}}, a não ser que o passo 3 volte o épico para Executar{{/se}}.{{/se}}
 
 1. Leia o que o pedido precisa: flux situacao {{epico}}, flux decisao listar {{epico}} e flux historico {{epico}}.
 {{#se documentos}}
@@ -40,7 +40,10 @@ Faça o que ele pede, e só isso.{{#se sobreEpico}} O trabalho da fase não é s
 3. O épico está em Conferir: analise e registre, sem alterar código nem documento do épico. Esta fase não recebe tarefa nova: defeito vai em flux bug criar {{epico}} --arquivo caminho, e pedido de mudança em flux pendencia criar {{epico}} --arquivo caminho.
 {{/se}}
 {{#se depoisDaConferencia}}
-3. O épico já foi conferido, e o código dele não muda mais nesta fase. Se o pedido vira trabalho, diga na resposta que a ação é minha: "Voltar para execução", na página de {{epico}}. Não registre tarefa.
+3. O épico já foi conferido, e o código dele não muda nesta fase. Se o que eu pedi é mudança de código (correção, conflito com a principal, ajuste de PR), não pare para me pedir a volta:
+   - volte o épico: flux fase voltar {{epico}} "o que mudou";
+   - registre a tarefa, com critérios, em flux tarefa criar {{epico}} --arquivo caminho.
+   Se a volta for recusada porque a subida já começou, não registre tarefa: diga na resposta o que aconteceu e que a decisão é minha, na página de {{epico}}. Dúvida, análise e revisão não voltam o épico.
 {{/se}}
 {{#se encerrado}}
 3. O épico está encerrado. Se o pedido vira trabalho, diga na resposta que a ação é minha: "Reabrir", na página de {{epico}}. Não registre tarefa.
@@ -80,5 +83,5 @@ Siga a ordem do pedido (flux proximo --ordem pedir S-n): ela diz como responder.
 {{#se pedido}}
 1. Escreva a resposta em markdown, no caminho que flux arquivo novo resposta.md devolve: a conclusão primeiro, depois o que você encontrou, o que registrou, com as chaves, e o que depende de mim.
 2. Grave: flux pedido responder {{pedido}} --arquivo caminho{{#se haAbertas}}, e --propostas caminho (o de flux arquivo novo propostas.json) se houver proposta para as pendências{{/se}}{{#se sobreBugs}}, e --descartes caminho (o de flux arquivo novo descartes.json) se houver descarte{{/se}}. Se eu pedir ajuste nesta conversa, grave de novo: a última resposta vale.
-3. Resuma a resposta aqui, em poucas linhas, e diga que ela espera a minha leitura na tela, em {{lugar}}. {{#se sobreEpico}}Não comece o trabalho da fase.{{/se}}{{#se sobreBugs}}Não comece a corrigir.{{/se}}
+3. Resuma a resposta aqui, em poucas linhas, e diga que ela espera a minha leitura na tela, em {{lugar}}. {{#se naoContinua}}Não comece o trabalho da fase.{{/se}}{{#se depoisDaConferencia}}Se você voltou o épico para Executar, continue aqui mesmo: rode flux proximo {{epico}} e siga a ordem. Se não voltou, pare.{{/se}}{{#se sobreBugs}}Não comece a corrigir.{{/se}}
 {{/se}}

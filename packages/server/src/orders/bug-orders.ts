@@ -142,7 +142,8 @@ export function publishReleaseValues(
     ordemDosPassos: stepOrderOf(bugs),
     antesDoPush: fillFile("antes-do-push", {
       principal: company.mainBranch,
-      correcao: "que eu devolva o bug, na tela",
+      conflito: "pare e registre com flux pendencia criar, com as opções",
+      falha: "registre a pendência: a correção exige que eu devolva o bug, na tela",
     }),
     padraoDePr: prStandardText(company, exampleOf(scene, bugs[0])),
   };

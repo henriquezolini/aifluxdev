@@ -232,6 +232,11 @@ export async function percorrerEpico(cena: Cena, quantas: number): Promise<Percu
   await voce.criar("/epicos/EP-1/fase/aprovar-conferencia");
   await pedir(a, "publicar");
   await nomeada(a, "mudar-publicando", "nome=mudar&epico=EP-1");
+  await voce.criar("/epicos/EP-1/pedidos", {
+    text: "A principal mudou e o PR está em conflito. Atualize a branch e resolva.",
+  });
+  await nomeada(a, "pedir-publicando", "nome=pedir&pedido=S-2");
+  await voce.criar("/pedidos/S-2/retirar");
   await a.criar("/epicos/EP-1/documentos", documento("pedido-aprovacao"));
   const { pullRequest } = await a.criar("/epicos/EP-1/prs", {
     ...dadosDoPr({ branch: BRANCH }),
@@ -302,8 +307,8 @@ export async function percorrerEpico(cena: Cena, quantas: number): Promise<Percu
   await voce.criar("/epicos/EP-0/pedidos", {
     text: "Descarte os bugs que só acontecem no sistema antigo: ele será desligado.",
   });
-  await nomeada(a, "pedir-bugs", "nome=pedir&pedido=S-2");
-  await voce.criar("/pedidos/S-2/retirar");
+  await nomeada(a, "pedir-bugs", "nome=pedir&pedido=S-3");
+  await voce.criar("/pedidos/S-3/retirar");
   for (const [chave, repo, branch] of [
     ["B-2", api, "hotfix/total-errado-no-recibo"],
     ["B-3", web, "hotfix/recibo-sem-data"],

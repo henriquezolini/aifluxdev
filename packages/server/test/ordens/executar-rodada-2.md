@@ -94,7 +94,12 @@ Para cada defeito, escreva o teste que o teria pego e veja-o falhar antes de cor
 1. Em cada um, leia os comentários (gh pr view com --comments, e gh api para os de revisão, que são por linha) e o registro das verificações que falharam.
 2. Mudança pedida é trabalho: crie a tarefa com critério (flux tarefa criar EP-1 --arquivo caminho) e siga o ciclo abaixo, na mesma branch.
 3. Não faça push nem responda no GitHub agora: isso é da ordem de publicação, depois da conferência e da minha aprovação. Redija já a resposta de cada comentário, curta, dizendo o que foi feito ou por que não, e guarde: flux arquivo novo respostas-prs.md e flux doc anexar EP-1 --arquivo caminho --titulo "respostas-prs". Comentário que não pede mudança de código também tem a resposta redigida ali.
-4. Conflito com a main: não faça merge nem rebase. Registre com flux pendencia criar EP-1 --arquivo caminho, com as opções.
+4. Conflito com a main também é trabalho: crie a tarefa, com critérios, e resolva nela.
+   - Rode git fetch e traga a main atualizada para a branch com git merge, na máquina: sem rebase e sem push. Se as regras da empresa mandam de outro jeito, vale o delas.
+   - Em cada conflito, entenda o que os dois lados queriam (git log e o PR que mudou a main) e preserve os dois.
+   - Procure também o que entrou sem conflito, mas foi escrito para o código antigo.
+   - Rode build, lint e todos os testes no conjunto.
+   - Só vira pendência a escolha que é minha: quando manter um lado desfaz o que o outro entregou.
 
 ### Tarefas
 - T-5 · A fazer · Pôr a data no nome do arquivo · api
@@ -115,7 +120,7 @@ O agente não tem memória desta conversa. O pedido a ele traz:
 - a descrição completa da tarefa, os critérios e, se ela voltou, o motivo; os caminhos do plano e da última conferência, se houver;
 - o repositório, a pasta de trabalho, a branch já criada, o padrão de commit e como testar;
 - as regras da empresa, "Como trabalhar", "O teste é seu" e "Regras de trabalho", copiadas uma vez só para um arquivo (flux arquivo novo regras.md), sem o que fala do quadro, e passadas pelo caminho;
-- os limites: só esta tarefa; sem push, PR, merge, rebase ou --no-verify; sem lançar outros agentes;
+- os limites: só esta tarefa; sem push, PR, rebase ou --no-verify; sem merge, a não ser trazer a principal para a branch quando a tarefa é essa; sem lançar outros agentes;
 - o que devolver, em até 30 linhas: o que mudou, os arquivos, o hash do commit, cada comando executado com o resultado observado, as dúvidas e os defeitos vistos. Sem colar log nem arquivo inteiro.
 
 Poupe o contexto desta conversa: não leia código a fundo nem arquivo longo, filtre a saída dos testes e mande investigação grande para um agente. Depois de uma compactação, flux proximo devolve esta ordem.
@@ -147,7 +152,7 @@ Você é o responsável por testar e por afirmar que funciona. Ninguém vai test
 
 ## Regras de trabalho
 - Respeite lint e build, e não acrescente biblioteca fora do plano.
-- Git: só o que a tarefa pede. Sem push, tag, PR, merge ou rebase fora da fase de publicação. Os hooks de commit do repositório rodam sempre: sem --no-verify e sem --author.
+- Git: só o que a tarefa pede. Sem push, tag, PR, merge ou rebase fora da fase de publicação. A exceção é trazer a principal para a branch, com git merge na máquina, quando a tarefa é essa. Os hooks de commit do repositório rodam sempre: sem --no-verify e sem --author.
 - Nada novo fica ligado por padrão: com a configuração padrão, o sistema se comporta como hoje.
 - Nada fora da máquina: não escreva em homologação nem em produção, e não use credencial real em teste. Nenhuma senha, token ou chave em documento, commit ou resposta.
 - Não troque a branch de uma pasta que tem alteração fora de commit ou que outra conversa está usando: trabalhe em uma cópia (git worktree add) em /home/voce/exemplo/.worktrees/TS-10/repositório.

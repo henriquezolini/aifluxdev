@@ -227,6 +227,12 @@ export const workCommands: readonly Command[] = [
       phaseReply(flux, input.get("epico"), "entregar", { note: flux.text(input) }),
   },
   {
+    name: "fase voltar",
+    args: [EPIC, TEXT],
+    run: (flux, input) =>
+      phaseReply(flux, input.get("epico"), "voltar-para-execucao", { reason: flux.text(input) }),
+  },
+  {
     name: "veredito",
     args: [
       EPIC,

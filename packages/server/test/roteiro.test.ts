@@ -328,17 +328,10 @@ test("volta depois da conferência, com o mesmo PR e um bug baixo aberto", async
 
   await a.criar(`/epicos/${epico}/bugs`, bug("Espaço sobrando"));
   const recusa = await a.recusado("fase_nao_executa", "POST", "/tarefas/B-1/assumir");
-  expect(recusa.next).toContain('"Voltar para execução" na tela');
+  expect(recusa.next).toContain("flux fase voltar EP-1");
   await a.recusado("fase_sem_trabalho_novo", "POST", `/epicos/${epico}/tarefas`, {
     tasks: [etapa("Atender o PR")],
   });
-  await a.recusado(
-    "so_voce",
-    "POST",
-    `/epicos/${epico}/fase/voltar-para-execucao`,
-    { reason: "PR" },
-    403,
-  );
   await voce.recusado("motivo_obrigatorio", "POST", `/epicos/${epico}/fase/voltar-para-execucao`);
   const volta = await voce.criar(`/epicos/${epico}/fase/voltar-para-execucao`, {
     reason: "PR #1: mudanças pedidas",

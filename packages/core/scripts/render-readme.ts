@@ -15,6 +15,7 @@ const TASK_ACTORS = {
 const ACTORS = {
   voce: "você",
   sessao: "sessão",
+  ambos: "sessão ou você",
   claude: "Claude",
   terceiros: "terceiros",
 } as const;
@@ -74,7 +75,7 @@ function operationRows(): string[][] {
   return Object.entries(OPERATIONS).map(([name, { label, who, condition }]) => [
     code(name),
     label,
-    who === "ambos" ? "sessão ou você" : ACTORS[who],
+    ACTORS[who],
     condition,
   ]);
 }

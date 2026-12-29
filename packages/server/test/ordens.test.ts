@@ -156,7 +156,7 @@ describe("roteiro completo, em cada estado", () => {
     expect(ordem("publicar-de-novo")).toContain("O épico já passou por aqui.");
     expect(ordem("subir-ultimo")).toContain("É este. Depois dele:");
     expect(ordem("bugs-globais")).toContain("B-4 espera: resposta do parceiro");
-    expect(ordem("mudar-publicando")).toContain('"Voltar para execução"');
+    expect(ordem("mudar-publicando")).toContain("flux fase voltar EP-1");
     expect(ordem("mudar-encerrado")).toContain('"Reabrir"');
   });
 

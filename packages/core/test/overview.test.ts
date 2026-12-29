@@ -98,7 +98,7 @@ describe("decisões da faixa", () => {
 
   test("PR com mudanças pedidas põe a volta como principal", () => {
     const clean = at("publicar", "entregue", { pullRequests: [pr()] });
-    expect(choices(clean)).toEqual(["principal:iniciar-subida", "menu:voltar-para-execucao"]);
+    expect(choices(clean)).toEqual(["principal:iniciar-subida", "secundaria:voltar-para-execucao"]);
     const troubled = at("publicar", "entregue", {
       pullRequests: [pr({ reviewState: "mudancas_pedidas" })],
     });
@@ -111,7 +111,7 @@ describe("decisões da faixa", () => {
   test("subir: encerrar só aparece quando pode, e o passo espera o preparo", () => {
     const prep = step(1, { kind: "preparo" });
     const waiting = at("subir", "trabalho", { steps: [prep, step(1)] });
-    expect(choices(waiting)).toEqual(["menu:voltar-para-execucao"]);
+    expect(choices(waiting)).toEqual(["secundaria:voltar-para-execucao"]);
     expect(epicDecisions(waiting, NOW).markable).toEqual({ preparo: 1, passo: 1 });
     expect(blocked(waiting)["marcar-passo"]).toBeTruthy();
     const prepared = at("subir", "trabalho", { steps: [{ ...prep, doneAt: NOW }, step(1)] });

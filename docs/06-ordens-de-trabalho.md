@@ -115,7 +115,7 @@ Você é o responsável por testar e por afirmar que funciona. Ninguém vai test
 
 ```
 - Respeite lint e build, e não acrescente biblioteca fora do plano.
-- Git: só o que a tarefa pede. Sem push, tag, PR, merge ou rebase fora da fase de publicação. Os hooks de commit do repositório rodam sempre: sem --no-verify e sem --author.
+- Git: só o que a tarefa pede. Sem push, tag, PR, merge ou rebase fora da fase de publicação. A exceção é trazer a principal para a branch, com git merge na máquina, quando a tarefa é essa. Os hooks de commit do repositório rodam sempre: sem --no-verify e sem --author.
 - Nada novo fica ligado por padrão: com a configuração padrão, o sistema se comporta como hoje.
 - Nada fora da máquina: não escreva em homologação nem em produção, e não use credencial real em teste. Nenhuma senha, token ou chave em documento, commit ou resposta.
 - Não troque a branch de uma pasta que tem alteração fora de commit ou que outra conversa está usando: trabalhe em uma cópia (git worktree add) em {{rootPath}}/.worktrees/{{codigo}}/<repositório>.
@@ -224,7 +224,7 @@ Para cada uma: o conteúdo obrigatório. O texto final é escrito nesta etapa, n
 
 - A ordem traz o PR, o que o `gh` leu e o link. Ler os comentários (`gh pr view --comments`, `gh api` dos comentários de revisão) e as verificações que falharam.
 - Mudança pedida é trabalho: `flux tarefa criar` com critério, assumir, corrigir com teste, commit, entregar. O épico está em `executar` porque eu o devolvi (regra 18a). O push na mesma branch e a resposta a cada comentário, curta, dizendo o que foi feito ou por que não, ficam para a ordem `publicar`, depois da conferência e da minha aprovação. As respostas ficam guardadas como anexo do épico (`respostas-prs`).
-- Conflito com a principal: não fazer merge nem rebase por conta própria; registrar pendência com as opções.
+- Conflito com a principal é trabalho: tarefa com critérios, `git merge` da principal na branch, só na máquina, sem rebase, e testes no conjunto. Vira pendência só a escolha que é do usuário. Ao publicar, conflito ou falha de código volta o épico, em vez de parar.
 - Comentário que não pede mudança de código: a resposta é redigida aqui e guardada no anexo; ela é enviada na ordem `publicar`.
 
 **`subir`** (papel: acompanhante)
@@ -268,7 +268,7 @@ Para cada uma: o conteúdo obrigatório. O texto final é escrito nesta etapa, n
 
 **`mudar`** (atalho `/flux:mudar`)
 
-- Ler o épico. Se a mudança é decisão: `flux decisao registrar`. Se é trabalho: criar tarefa com critérios, ou editar tarefa em `todo`. Tarefa já entregue não é editada: cria-se outra. Se a fase não permite trabalho novo: em `conferir`, registrar como bug ou como pendência; em `publicar` e `subir`, dizer que a ação é minha, "Voltar para execução", na página do épico; em épico encerrado, "Reabrir".
+- Ler o épico. Se a mudança é decisão: `flux decisao registrar`. Se é trabalho: criar tarefa com critérios, ou editar tarefa em `todo`. Tarefa já entregue não é editada: cria-se outra. Se a fase não permite trabalho novo: em `conferir`, registrar como bug ou como pendência; em `publicar` e `subir`, voltar o épico com `flux fase voltar` e criar a tarefa (recusado depois que a subida começou: aí a ação é minha); em épico encerrado, "Reabrir".
 
 **`pedir`** (atalho `/flux:pedir`)
 

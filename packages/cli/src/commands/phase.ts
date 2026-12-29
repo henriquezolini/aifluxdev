@@ -9,7 +9,7 @@ const placeOf = ({ phase, phaseState, round }: Epic): string =>
 export async function phaseReply(
   flux: Flux,
   epicKey: string,
-  action: "entregar" | "veredito",
+  action: "entregar" | "voltar-para-execucao" | "veredito",
   body: unknown,
   said = "",
 ): Promise<Answer> {

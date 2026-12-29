@@ -71,9 +71,9 @@ Cada ação abre um diálogo de confirmação que diz, em uma frase, o que vai a
 | `executar` em trabalho, e `conferir` em trabalho sem conversa | — | "Orientar a conferência" (texto livre; entra na ordem `conferir`) |
 | `revisar` entregue | "Aprovar plano" | "Pedir ajustes" (texto obrigatório) |
 | `conferir` entregue | "Aprovar e seguir para publicação" (ou "Aprovar e encerrar", na trilha simples). Mostra o veredito e as ressalvas no diálogo, e diz que aprovar não sobe nada | "Devolver para execução" (motivo obrigatório); "Ler conferência" |
-| `publicar` entregue | "Iniciar subida" | "Abrir pedido de aprovação" (com copiar o texto); "Voltar para execução" (motivo obrigatório), em menu discreto |
+| `publicar` entregue | "Iniciar subida" | "Abrir pedido de aprovação" (com copiar o texto); "Voltar para execução" (motivo obrigatório) |
 | `publicar` ou `subir`, com PR com mudanças pedidas, verificação falhando ou conflito | "Voltar para execução", com o motivo já preenchido | "Abrir o PR" |
-| `subir`, com item de preparo aberto | "Marquei" no próximo item de preparo | "Voltar para execução", em menu discreto |
+| `subir`, com item de preparo aberto | "Marquei" no próximo item de preparo | "Voltar para execução" |
 | `subir`, todos conferidos, com bug do épico aberto | "Decidir os N bugs abertos": lista com "Transferir para bugs globais" e "Descartar" em cada um | — |
 | `subir`, todos conferidos | "Encerrar épico" | — |
 | Épico encerrado | — | "Reabrir" (fase e motivo), em menu discreto |

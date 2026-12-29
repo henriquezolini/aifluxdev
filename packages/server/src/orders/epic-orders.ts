@@ -274,7 +274,8 @@ function publishing(scene: OrderScene): Values {
     roteiro: documentPathOf(scene, "roteiro-deploy") ?? NOT_WRITTEN,
     antesDoPush: fillFile("antes-do-push", {
       principal: company.mainBranch,
-      correcao: `que eu volte ${epic.key} para a execução`,
+      conflito: `volte o épico, com flux fase voltar ${epic.key} "conflito com a principal", rode flux proximo ${epic.key} e resolva lá`,
+      falha: `volte o épico para corrigir, com flux fase voltar ${epic.key} "o que falhou", e rode flux proximo ${epic.key}`,
     }),
     jaPublicado: pullRequests.length > 0,
     primeiraVez: pullRequests.length === 0,
@@ -372,6 +373,7 @@ export function requestValues(scene: OrderScene, request: EpicRequest | null): V
     lugar: request && requestPlace(epic.key),
     sobreEpico: !isAboutBugs,
     sobreBugs: isAboutBugs,
+    naoContinua: !isAboutBugs && epic.phase !== "publicar" && epic.phase !== "subir",
     bugsAbertos: plural(bugs, "bug aberto", "bugs abertos"),
     semPedido: request === null,
     pedido: request?.key,

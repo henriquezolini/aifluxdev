@@ -1,4 +1,4 @@
-S-2 · EP-0 · Bugs globais · você é: quem atende um pedido meu
+S-3 · EP-0 · Bugs globais · você é: quem atende um pedido meu
 
 ## Onde você está
 Empresa: Loja Exemplo. Pasta: /home/voce/exemplo. Branch principal: main.
@@ -75,7 +75,7 @@ Você atua aqui como engenheiro sênior desta base de código: conhece o sistema
 - Diga o que não sabe. O que não foi conferido fica escrito como não conferido, com o motivo.
 
 ## O que fazer: atender um pedido meu
-O pedido S-2, sobre Bugs globais, como eu escrevi:
+O pedido S-3, sobre Bugs globais, como eu escrevi:
 
 Descarte os bugs que só acontecem no sistema antigo: ele será desligado.
 
@@ -112,5 +112,5 @@ Você propõe e eu aprovo na tela, todos de uma vez ou um a um. Você não desca
 
 ## Como terminar
 1. Escreva a resposta em markdown, no caminho que flux arquivo novo resposta.md devolve: a conclusão primeiro, depois o que você encontrou, o que registrou, com as chaves, e o que depende de mim.
-2. Grave: flux pedido responder S-2 --arquivo caminho, e --descartes caminho (o de flux arquivo novo descartes.json) se houver descarte. Se eu pedir ajuste nesta conversa, grave de novo: a última resposta vale.
+2. Grave: flux pedido responder S-3 --arquivo caminho, e --descartes caminho (o de flux arquivo novo descartes.json) se houver descarte. Se eu pedir ajuste nesta conversa, grave de novo: a última resposta vale.
 3. Resuma a resposta aqui, em poucas linhas, e diga que ela espera a minha leitura na tela, em Bugs globais. Não comece a corrigir.
