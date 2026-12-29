@@ -1,0 +1,12 @@
+{
+  "name": "aiflux",
+  "description": "Plugin local do painel aifluxdev",
+  "owner": { "name": "aifluxdev" },
+  "plugins": [
+    {
+      "name": "flux",
+      "source": "./flux",
+      "description": "Atalhos /flux:* e hooks do painel"
+    }
+  ]
+}

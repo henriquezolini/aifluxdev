@@ -1,0 +1,20 @@
+{
+  "description": "Mostra o quadro no início da conversa e cobra o fluxo",
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "flux hook session-start", "timeout": 10 }] }
+    ],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "flux hook stop", "timeout": 10 }] }],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [{ "type": "command", "command": "flux hook pre-edit", "timeout": 10 }]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "flux hook pre-bash", "timeout": 10 }]
+      }
+    ],
+    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "flux hook session-end" }] }]
+  }
+}

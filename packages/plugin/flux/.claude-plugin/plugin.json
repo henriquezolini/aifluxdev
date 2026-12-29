@@ -1,0 +1,6 @@
+{
+  "name": "flux",
+  "version": "0.1.0",
+  "description": "Atalhos /flux:* e hooks do painel aifluxdev",
+  "author": { "name": "aifluxdev" }
+}

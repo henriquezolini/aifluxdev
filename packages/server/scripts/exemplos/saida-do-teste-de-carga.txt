@@ -1,0 +1,10 @@
+teste de carga: 250 conexões, 100 baixas por segundo, 10 minutos
+
+conexões abertas ........ 250 de 250
+avisos enviados ......... 60000
+avisos perdidos ......... 0
+tempo até o balcão ...... mediana 0,4 s, p95 0,9 s, maior 1,6 s
+memória da api .......... 455 MB no fim, 410 MB no começo
+quedas forçadas ......... 2, com volta completa em 9 s
+
+resultado: dentro do limite combinado (2 s)

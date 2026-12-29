@@ -1,0 +1,19 @@
+{
+  "name": "@flux/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "docs": "node --conditions=flux-source scripts/docs.ts",
+    "semear": "node --conditions=flux-source scripts/semear.ts",
+    "dev": "node --watch --conditions=flux-source src/main.ts"
+  },
+  "dependencies": {
+    "@flux/core": "workspace:*",
+    "@hono/node-server": "^2.2.0",
+    "hono": "^5.0.6"
+  }
+}

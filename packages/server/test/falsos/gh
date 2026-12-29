@@ -1,0 +1,14 @@
+#!/bin/sh
+if [ -n "$FALSO_GH_LOG" ]; then
+  printf '%s\n' "$*" >> "$FALSO_GH_LOG"
+fi
+if [ -n "$FALSO_GH_ARQUIVO" ] && [ -f "$FALSO_GH_ARQUIVO" ]; then
+  cat "$FALSO_GH_ARQUIVO"
+  exit 0
+fi
+if [ -n "$FALSO_GH_JSON" ]; then
+  printf '%s' "$FALSO_GH_JSON"
+  exit 0
+fi
+echo "gh falso: sem autenticação" >&2
+exit 4

@@ -1,0 +1,12 @@
+#!/bin/sh
+case " $* " in
+  *" --print "*) exec node "$(dirname "$0")/oraculo.mjs" "$@" ;;
+esac
+if [ -n "$FALSO_CLAUDE_LOG" ]; then
+  printf '%s|%s\n' "$PWD" "$*" >> "$FALSO_CLAUDE_LOG"
+fi
+if [ -n "$FALSO_CLAUDE_JSON" ]; then
+  printf '%s' "$FALSO_CLAUDE_JSON"
+  exit 0
+fi
+echo '[]'
