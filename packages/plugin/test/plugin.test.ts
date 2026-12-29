@@ -27,7 +27,7 @@ describe.each(pastas)("/flux:%s", (nome) => {
   });
 
   test("texto livre nunca entra na linha de comando", () => {
-    const livre = ["novo", "bug", "mudar"].includes(nome);
+    const livre = ["novo", "bug", "mudar", "pedir"].includes(nome);
     expect(injetado.includes("$ARGUMENTS")).toBe(!livre);
     expect(texto.includes("## O que eu pedi\n\n$ARGUMENTS")).toBe(livre);
   });

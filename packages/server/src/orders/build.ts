@@ -8,6 +8,7 @@ import {
   nextAction,
   nextReleaseAction,
   RELEASE_STATUS_LABELS,
+  REQUEST_STATUS_LABELS,
   type ReleaseSnapshot,
   SESSION_ROLE_NAMES,
   type Session,
@@ -20,7 +21,7 @@ import {
   publishReleaseValues,
   verifyValues,
 } from "./bug-orders.ts";
-import { changeValues, phaseOrder, phaseValues } from "./epic-orders.ts";
+import { changeValues, phaseOrder, phaseValues, requestValues } from "./epic-orders.ts";
 import { claudeAction, joined, type OrderRequest, type OrderScene, oneLine } from "./scene.ts";
 import { fillFile, type Values } from "./template.ts";
 
@@ -244,6 +245,30 @@ function named(scene: OrderScene, request: OrderRequest, actions: Action[]): Bui
         next: `flux situacao ${epic.key}`,
       };
       return compose(scene, plan, actions);
+    }
+    case "pedir": {
+      const roleName = "quem atende um pedido meu";
+      const { request: asked } = request;
+      if (!asked) {
+        const title = joined(company.name, "pedido sobre um épico");
+        const values = requestValues(scene, null);
+        const next = "flux proximo --ordem pedir S-n";
+        return compose(scene, { ...withoutLink, name: nome, title, roleName, values, next }, []);
+      }
+      const title = joined(asked.key, epicTitle(snapshot.epic));
+      if (asked.status !== "aberto") {
+        const status = REQUEST_STATUS_LABELS[asked.status].toLowerCase();
+        return sentence(
+          title,
+          `este pedido já está ${status}; para reler, flux pedido ver ${asked.key}. Para pedir mais, eu faço um pedido novo.`,
+          `flux pedido ver ${asked.key}`,
+          actions,
+          { links: false },
+        );
+      }
+      const values = requestValues(scene, asked);
+      const next = `flux situacao ${asked.epicKey}`;
+      return compose(scene, { name: nome, title, role: null, roleName, values, next }, actions);
     }
     case "bugs-conferir":
       return verifyBugs(scene, actions, bugs);

@@ -22,14 +22,20 @@ export function readStep(ref: string, { type, taskKey }: DocumentMeta): string {
 
 export function nextOfReply(value: unknown, { param }: ApiRequest): string {
   const ref = param("l") || param("e");
-  const { epic, pendency, pullRequest, nextActions } = (value ?? {}) as {
+  const { epic, pendency, request, pullRequest, nextActions } = (value ?? {}) as {
     epic?: { key: string };
     pendency?: { epicKey: string };
+    request?: { epicKey: string };
     pullRequest?: { releaseKey: string | null; epicKey: string | null };
     nextActions?: Action[];
   };
   const place =
-    epic?.key ?? pendency?.epicKey ?? pullRequest?.releaseKey ?? pullRequest?.epicKey ?? ref;
+    epic?.key ??
+    pendency?.epicKey ??
+    request?.epicKey ??
+    pullRequest?.releaseKey ??
+    pullRequest?.epicKey ??
+    ref;
   if (nextActions) return nextStep(nextActions, place || GLOBAL_EPIC_KEY);
   return place ? followOrder(place) : OVERVIEW_STEP;
 }

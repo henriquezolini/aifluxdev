@@ -6,6 +6,7 @@ export * from "./decision.ts";
 export * from "./deploy-step.ts";
 export * from "./document.ts";
 export * from "./epic.ts";
+export * from "./epic-request.ts";
 export * from "./event.ts";
 export * from "./oracle.ts";
 export * from "./pendency.ts";

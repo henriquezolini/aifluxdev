@@ -35,6 +35,7 @@ Abaixo, discreto: "Épicos encerrados" (lista recolhida) e o resumo dos bugs glo
 **Cabeçalho fixo:**
 
 - chave, título, código externo, trilha, janela de subida (se houver);
+- o botão "Pedir ao Claude", com o épico aberto: uma caixa de texto livre, e no fim o atalho para copiar;
 - **o trilho das fases:** todas as fases da trilha em linha; a atual destacada com o estado (`trabalho` ou `entregue`) e a cor de quem age; as concluídas com a data; a rodada quando for maior que 1 ("rodada 2"), com a volta de Conferir para Executar desenhada;
 - **a faixa da próxima ação**, logo abaixo do trilho, sempre visível:
   - sua: o texto, e os botões da decisão (ver item 3);
@@ -49,6 +50,7 @@ Abaixo, discreto: "Épicos encerrados" (lista recolhida) e o resumo dos bugs glo
 |---|---|
 | Objetivo | O texto do épico, em markdown |
 | Progresso | Barra segmentada por situação com a contagem, e a lista das tarefas em uma linha cada (chave, título, repositório, situação, critérios). Clique abre a gaveta da tarefa (etapa 09; aqui, link para a aba Quadro com `?tarefa=`) |
+| Pedidos | Só aparece se houver. Sem resposta: o texto, o atalho em conversa nova (ou o último sinal de quem atende) e "Retirar". Respondido: "Ler resposta", com as propostas por tipo, todas marcadas, e um botão que aprova as marcadas. Encerrados recolhidos |
 | Pendências | Em dois grupos: "Decisão sua" (botão "Responder") e "Esperando terceiros" (dependência externa; botão "Chegou a resposta"). Em cada uma: título, o que bloqueia, quem decide, recomendação. Resolvidas recolhidas, com a resposta e a data |
 | Bugs do épico | Contagem por criticidade e lista dos abertos; os bloqueantes marcados |
 | Decisões | Lista numerada com data e origem. Decisão registrada por sessão tem a marca "registrada pelo Claude" |

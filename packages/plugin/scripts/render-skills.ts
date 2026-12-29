@@ -13,6 +13,7 @@ const SKILLS: Readonly<Record<string, Skill>> = {
   bug: { command: "proximo --ordem bug", freeText: true },
   bugs: { command: "proximo --ordem bugs $ARGUMENTS" },
   mudar: { command: "proximo --ordem mudar", freeText: true },
+  pedir: { command: "proximo --ordem pedir", freeText: true },
   ...Object.fromEntries(
     PHASES_COMPLETA.filter((phase) => phase !== "encerrado").map((phase) => [
       phase,

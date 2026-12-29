@@ -37,6 +37,7 @@ import {
 
 const view = (patch: Partial<NextActionSnapshot> = {}): NextActionSnapshot => ({
   ...snapshot(),
+  requests: [],
   sessions: [],
   releases: [],
   ...patch,

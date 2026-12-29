@@ -47,6 +47,23 @@ export const OPERATIONS = {
     label: "Criar pendência",
     condition: "escopo `tarefa` exige a tarefa do épico em `ref`",
   },
+  createRequest: {
+    who: "ambos",
+    label: "Fazer pedido",
+    condition: "texto obrigatório; só em épico aberto, nunca em Bugs globais",
+  },
+  answerRequest: {
+    who: "sessao",
+    label: "Responder pedido",
+    condition: "propostas só para pendência aberta do épico, uma por pendência; nada muda ainda",
+  },
+  concludeRequest: {
+    who: "voce",
+    label: "Concluir pedido",
+    condition:
+      "aplica só as propostas aprovadas; a de pendência que mudou depois da resposta não é aplicada",
+  },
+  withdrawRequest: { who: "voce", label: "Retirar pedido", condition: "só sem resposta" },
   addNote: {
     who: "ambos",
     label: "Registrar nota",

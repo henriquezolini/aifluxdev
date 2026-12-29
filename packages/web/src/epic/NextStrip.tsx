@@ -74,6 +74,7 @@ export function NextStrip({
     claude ??
     nextActions[0];
   const waiting = yours.filter(({ code }) => code === "responder_pendencia").length;
+  const answers = yours.filter(({ code }) => code === "ler_pedido").length;
   const others = choices.filter(({ place }) => place === "secundaria");
   const disabled = [...others, ...(main && !ready ? [main] : [])].filter(
     (choice) => reasonOf(choice) !== undefined,
@@ -116,6 +117,13 @@ export function NextStrip({
           onClick={() => onOpen({ kind: "pendencia", key: target.ref })}
         >
           {headline.actor === "voce" ? "Responder" : actionLabel(code)}
+        </Button>
+      );
+    }
+    if (target?.kind === "pedido") {
+      return (
+        <Button variant="primary" onClick={() => onOpen({ kind: "pedido", key: target.ref })}>
+          {actionLabel(code)}
         </Button>
       );
     }
@@ -190,6 +198,13 @@ export function NextStrip({
             {waiting === 1
               ? "1 pergunta espera sua resposta"
               : `${waiting} perguntas esperam sua resposta`}
+          </a>
+        </p>
+      )}
+      {answers > 0 && (ready || headline?.code !== "ler_pedido") && (
+        <p>
+          <a href="#pedidos" className="font-medium text-accent hover:underline">
+            {plural(answers, "resposta de pedido para ler", "respostas de pedido para ler")}
           </a>
         </p>
       )}

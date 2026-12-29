@@ -3,6 +3,7 @@ import type { Decision } from "./model/decision.ts";
 import type { DeployStep } from "./model/deploy-step.ts";
 import type { DocType } from "./model/document.ts";
 import type { Epic, Verdict } from "./model/epic.ts";
+import type { ProposalAction, ProposalOutcome, RequestStatus } from "./model/epic-request.ts";
 import type { Pendency, PendencyScope } from "./model/pendency.ts";
 import type { Phase, PhaseState, Track } from "./model/phase.ts";
 import type { PullRequest } from "./model/pull-request.ts";
@@ -120,6 +121,27 @@ export const PENDENCY_SCOPE_LABELS: Record<PendencyScope, string> = {
 export const PENDENCY_STATUS_LABELS: Record<Pendency["status"], string> = {
   aberta: "Aberta",
   resolvida: "Resolvida",
+};
+
+export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
+  aberto: "Aberto",
+  respondido: "Respondido",
+  concluido: "Concluído",
+  retirado: "Retirado",
+};
+
+export const PROPOSAL_ACTION_LABELS: Record<ProposalAction, string> = {
+  manter: "Manter",
+  reescrever: "Reescrever",
+  juntar: "Juntar com outra",
+  responder: "Responder",
+  encerrar: "Encerrar",
+};
+
+export const PROPOSAL_OUTCOME_LABELS: Record<ProposalOutcome, string> = {
+  aplicada: "Aplicada",
+  recusada: "Não aprovada",
+  desatualizada: "Não aplicada: a pendência mudou antes da aprovação",
 };
 
 export const DECISION_SOURCE_LABELS: Record<Decision["source"], string> = {

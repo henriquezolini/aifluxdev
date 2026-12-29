@@ -18,6 +18,7 @@ import {
   NUMBER,
   oneOf,
   PENDENCY,
+  REQUEST,
   required,
   TASK,
   TEXT,
@@ -26,12 +27,20 @@ import {
 import type { Flux } from "../flux.ts";
 import { fileHelp } from "../render/help.ts";
 import { type Answer, oneLine } from "../render/output.ts";
-import { criteriaCount, pendencyLine, plural, taskLine, taskState } from "../render/tasks.ts";
+import {
+  criteriaCount,
+  pendencyLine,
+  plural,
+  requestLine,
+  taskLine,
+  taskState,
+} from "../render/tasks.ts";
 import type {
   BugReply,
   DecisionReply,
   EpicReply,
   PendencyReply,
+  RequestReply,
   TaskReply,
   TasksReply,
 } from "../replies.ts";
@@ -168,6 +177,32 @@ export const workCommands: readonly Command[] = [
         flux.inputFile("pendencia", input),
       );
       return { data, next, lines: ["Pendência registrada:", pendencyLine(data.pendency)] };
+    },
+  },
+  {
+    name: "pedido criar",
+    args: [EPIC, TEXT],
+    run: async (flux, input) => {
+      const { data, next } = await flux.api.write<RequestReply>(
+        `/epicos/${input.get("epico")}/pedidos`,
+        { text: flux.text(input) },
+      );
+      return { data, next, lines: ["Pedido registrado:", requestLine(data.request)] };
+    },
+  },
+  {
+    name: "pedido responder",
+    args: [REQUEST, TEXT],
+    options: { propostas: text },
+    run: async (flux, input) => {
+      const batch = input.find("propostas") && flux.inputFile("propostas", input, "propostas");
+      const { data, next } = await flux.api.write<RequestReply>(
+        `/pedidos/${input.get("pedido")}/responder`,
+        { answer: flux.text(input), ...(batch || {}) },
+      );
+      const { key, proposals } = data.request;
+      const count = plural(proposals.length, "proposta", "propostas");
+      return { data, next, lines: [`${key} respondido, com ${count} para as pendências.`] };
     },
   },
   {

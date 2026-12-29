@@ -16,6 +16,7 @@ export const WAITING_EVENT_TYPES: readonly string[] = [
   ...prs.types,
   ...subida.types,
   "pendencia_criada",
+  "pedido_respondido",
   ...TASK_TURNS,
 ];
 
@@ -38,6 +39,10 @@ export function waitingSince(
     if (action.target?.kind === "pendencia") {
       const { ref } = action.target;
       return last(({ type, after }) => type === "pendencia_criada" && after?.key === ref);
+    }
+    if (action.target?.kind === "pedido") {
+      const { ref } = action.target;
+      return last(({ type, after }) => type === "pedido_respondido" && after?.key === ref);
     }
     if (action.code === "aprovar_bugs") {
       return oldestOf(tasks.filter(({ status }) => status === "verified"));

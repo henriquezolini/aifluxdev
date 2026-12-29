@@ -20,6 +20,7 @@ import {
   pr,
   release,
   releaseSnapshot,
+  request,
   snapshot,
   step,
   task,
@@ -27,6 +28,7 @@ import {
 
 const view = (patch: Partial<NextActionSnapshot> = {}): NextActionSnapshot => ({
   ...snapshot(),
+  requests: [],
   sessions: [],
   releases: [],
   ...patch,
@@ -68,6 +70,27 @@ const done = { doneAt: NOW };
 const checked = { ...done, checkedAt: NOW };
 const globalBug = (n: number, patch: Partial<Bug> = {}): Bug =>
   bug({ key: `B-${n}`, epicKey: "EP-0", origin: "global", order: n, ...patch });
+
+test("resposta de pedido espera a sua leitura, depois da decisão e sem tirar a vez do Claude", () => {
+  const requests = [
+    request({ status: "respondido", answer: "Pronto", answeredAt: NOW }),
+    request({ key: "S-2" }),
+    request({ key: "S-3", status: "concluido" }),
+  ];
+  const found = actions(
+    at("conferir", "trabalho", {
+      requests,
+      pendencies: [pendency({ blocks: { scope: "publicacao" } })],
+    }),
+  );
+  expect(found.map(({ code }) => code)).toEqual(["responder_pendencia", "ler_pedido", "conferir"]);
+  expect(found[1]).toMatchObject({ actor: "voce", target: { kind: "pedido", ref: "S-1" } });
+  const closed = at("encerrado", "trabalho", {
+    requests,
+    epic: epic({ phase: "encerrado", closedAt: NOW }),
+  });
+  expect(actions(closed)).toEqual([]);
+});
 
 describe("pendências", () => {
   const scopes = ["inicio", "tarefa", "publicacao", "subida", "nada"] as const;

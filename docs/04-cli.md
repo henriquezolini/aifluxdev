@@ -42,11 +42,13 @@ Códigos de saída: `0` ok, `1` recusado por regra, `2` uso errado, `3` painel f
 |---|---|
 | `flux situacao [EP]` | Sem EP: uma linha por épico aberto (chave, título, fase, de quem é a vez). Com EP: fase, rodada, contagem por situação, pendências abertas, tarefa da sessão |
 | `flux proximo [EP] [--fase f]` | A **ordem de trabalho** completa do épico, no ponto em que ele está (texto do servidor). É a única saída sem limite de linhas. `--fase` recusa se o épico não está nela |
-| `flux proximo --ordem <nome> [chaves]` | As ordens que não são de fase, pelo nome: `novo`; `bug`; `bugs-globais [B-n ...]`; `bugs-conferir [B-n ...]`; `bugs-publicar L-n`; `bugs-subir L-n`; `mudar EP-n`. `--ordem bugs <resto>` aceita a forma do atalho `/flux:bugs`: sem palavra ou só com `B-n` é `bugs-globais`; `conferir`, `publicar L-n` e `subir L-n` escolhem as outras. Depois do nome só entram chaves (`EP-n`, `L-n`, `B-n`); qualquer outro texto é uso errado. `--novo` é o mesmo que `--ordem novo` |
+| `flux proximo --ordem <nome> [chaves]` | As ordens que não são de fase, pelo nome: `novo`; `bug`; `bugs-globais [B-n ...]`; `bugs-conferir [B-n ...]`; `bugs-publicar L-n`; `bugs-subir L-n`; `mudar EP-n`; `pedir S-n`. `--ordem bugs <resto>` aceita a forma do atalho `/flux:bugs`: sem palavra ou só com `B-n` é `bugs-globais`; `conferir`, `publicar L-n` e `subir L-n` escolhem as outras. Depois do nome só entram chaves (`EP-n`, `L-n`, `B-n`); qualquer outro texto é uso errado. `--novo` é o mesmo que `--ordem novo` |
 | `flux tarefa ver T` | Título, status, repo, branch, dependências, descrição, critérios numerados com marca e evidência, últimos 5 eventos |
 | `flux tarefa listar EP [--status s] [--tipo t]` | Uma linha por tarefa |
 | `flux bug buscar "texto"` | Até 5 candidatos |
 | `flux pendencia listar EP` · `flux decisao listar EP` | Uma linha por item |
+| `flux pendencia listar EP --abertas` | Só as abertas, com o texto inteiro |
+| `flux pedido listar EP` · `flux pedido ver S-n` | Os pedidos do épico; o pedido com a resposta e as propostas |
 | `flux doc listar EP` | Tipo, título, versão, tarefa |
 | `flux doc ler EP tipo [--tarefa T] [--titulo x]` | Imprime o **caminho** do arquivo guardado, para ler com a ferramenta de leitura |
 | `flux historico EP\|T [--limite n]` | Eventos |
@@ -59,6 +61,8 @@ Códigos de saída: `0` ok, `1` recusado por regra, `2` uso errado, `3` painel f
 | `flux tarefa criar EP --arquivo tarefas.json` | Cria uma ou várias. O JSON segue o esquema impresso por `flux tarefa esquema`. Um critério é `{ "texto", "comoVerificar" }` |
 | `flux tarefa editar T --arquivo tarefa.json` | Edita campos livres |
 | `flux pendencia criar EP --arquivo pendencia.json` | — |
+| `flux pedido criar EP "texto"` | Aceita `--arquivo`, que é como o atalho o usa |
+| `flux pedido responder S-n --arquivo resposta.md [--propostas propostas.json]` | Pode ser repetido até você concluir; vale a última resposta |
 | `flux decisao registrar EP "texto"` | — |
 | `flux fase entregar EP "nota"` | Entrega a fase atual |
 

@@ -5,6 +5,7 @@ import {
   type DocType,
   type DocumentMeta,
   type Epic,
+  type EpicRequest,
   type Event,
   type LeftTask,
   type NextActionSnapshot,
@@ -36,6 +37,7 @@ export type OrderScene = {
 export type OrderRequest = Partial<Omit<WorkOrderQuery, "bugs">> & {
   bugs?: string[];
   release?: ReleaseSnapshot;
+  request?: EpicRequest;
 };
 
 export const NOT_WRITTEN = "ainda não foi escrito.";

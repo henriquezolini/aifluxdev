@@ -16,6 +16,7 @@ import { plainWords } from "./text.ts";
 
 const ACTION_LABELS: Record<ActionCode, string> = {
   responder_pendencia: "Responder a pendência",
+  ler_pedido: "Ler resposta",
   aguardar_terceiros: "Chegou a resposta",
   planejar: "Planejar o épico",
   ler_plano: "Ler plano executivo",

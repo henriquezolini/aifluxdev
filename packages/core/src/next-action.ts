@@ -2,6 +2,7 @@ import { isOpenEpicBug, isQueued, isWaiting } from "./bug-rules.ts";
 import type { EpicSnapshot } from "./epic-machine.ts";
 import { GLOBAL_EPIC_KEY } from "./global-epic.ts";
 import type { Epic } from "./model/epic.ts";
+import type { EpicRequest } from "./model/epic-request.ts";
 import type { Pendency, PendencyScope } from "./model/pendency.ts";
 import {
   PHASES_COMPLETA,
@@ -26,7 +27,10 @@ export const ACTIVE_SESSION_MINUTES = 15;
 export const SILENT_SESSION_MINUTES = 5;
 export const BUGS_PER_VERIFICATION = 10;
 
-export type ActionTarget = { kind: "pendencia" | "documento" | "tarefa" | "passo"; ref: string };
+export type ActionTarget = {
+  kind: "pendencia" | "documento" | "tarefa" | "passo" | "pedido";
+  ref: string;
+};
 export type Working = { sessionId: string; taskKeys: string[]; lastSeenAt: Timestamp };
 
 export type Action = {
@@ -44,6 +48,7 @@ export type Action = {
 export type NextActionSnapshot = EpicSnapshot & {
   sessions: Session[];
   releases: ReleaseSnapshot[];
+  requests: EpicRequest[];
 };
 
 type EpicView = { snapshot: NextActionSnapshot };
@@ -161,6 +166,9 @@ function externalPendencies({ pendencies }: EpicSnapshot): Pendency[] {
   );
 }
 
+const answeredRequests = ({ requests }: NextActionSnapshot): EpicRequest[] =>
+  requests.filter(({ status }) => status === "respondido");
+
 function problemsOf(pr: PullRequest): string[] {
   if (pr.state !== "aberto") return [];
   return [
@@ -251,6 +259,15 @@ const EPIC_ACTIONS = {
           ? `Recomendação: ${pendency.recommendation}`
           : pendency.detail || "O trabalho depende desta resposta.",
         target: { kind: "pendencia", ref: pendency.key },
+      })),
+  },
+  ler_pedido: {
+    actor: "voce",
+    build: ({ snapshot }) =>
+      answeredRequests(snapshot).map(({ key, text }) => ({
+        title: `Ler a resposta de ${key}`,
+        detail: text,
+        target: { kind: "pedido", ref: key },
       })),
   },
   aguardar_terceiros: {
@@ -794,6 +811,13 @@ export const NEXT_ACTION_RULES: readonly NextActionRule<EpicActionCode, EpicView
     condition: "Bugs aprovados, sem lote e fora de produção",
     codes: ["montar_lote"],
     applies: onGlobal((snapshot) => bugsToRelease(snapshot).length > 0),
+  },
+  {
+    place: "qualquer",
+    condition: "Pedido respondido que você ainda não concluiu, com o épico aberto",
+    codes: ["ler_pedido"],
+    applies: ({ snapshot }) =>
+      snapshot.epic.closedAt === null && answeredRequests(snapshot).length > 0,
   },
 ];
 

@@ -152,6 +152,7 @@ export async function percorrerEpico(cena: Cena, quantas: number): Promise<Percu
   await nomeada(a, "bug");
   await nomeada(a, "mudar", "nome=mudar&epico=EP-1");
   await pedir(a, undefined, "/empresas/exemplo/ordem?nome=mudar");
+  await nomeada(a, "pedir");
 
   const targets = [{ repo: "api", branch: BRANCH }];
   await a.criar("/epicos/EP-1/tarefas", {
@@ -207,6 +208,23 @@ export async function percorrerEpico(cena: Cena, quantas: number): Promise<Percu
   });
   await pedir(a, "conversa-nova");
   await pedir(b, "conferir");
+  await a.criar("/epicos/EP-1/pendencias", {
+    kind: "pergunta",
+    title: "O arquivo leva o telefone do cliente?",
+    detail: "O contrato do parceiro não diz.",
+    blocks: { scope: "publicacao" },
+  });
+  await voce.criar("/epicos/EP-1/pedidos", {
+    text: "Revise as pendências abertas.\nDiga quais ainda fazem sentido.",
+  });
+  await nomeada(a, "pedir-conferindo", "nome=pedir&pedido=S-1");
+  await a.criar("/pedidos/S-1/responder", {
+    answer: "A pergunta perdeu o sentido.",
+    proposals: [{ pendencyKey: "P-2", action: "encerrar", reason: "Já decidido em D-1" }],
+  });
+  await nomeada(a, "pedir-respondido", "nome=pedir&pedido=S-1");
+  const { answeredAt } = await a.ler<{ answeredAt: string }>("/pedidos/S-1");
+  await voce.criar("/pedidos/S-1/concluir", { accepted: ["P-2"], answeredAt });
   for (let n = 1; n <= quantas; n++) await conferirTarefa(b, `T-${n}`);
   await b.criar("/epicos/EP-1/documentos", documento("conferencia"));
   await b.criar("/epicos/EP-1/fase/veredito", { verdict: "pode-subir", reason: "Refeito" });

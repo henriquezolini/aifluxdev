@@ -37,6 +37,7 @@ export const TASK = key("tarefa", "a chave da tarefa (T-n ou B-n)", "[TB]");
 export const RELEASE = key("lote", "a chave do lote (L-n)", "L");
 export const PLACE = key("lugar", "a chave do épico (EP-n) ou do lote (L-n)", "EP|L");
 export const PENDENCY = key("pendencia", "a chave da pendência (P-n)", "P");
+export const REQUEST = key("pedido", "a chave do pedido (S-n)", "S");
 export const NUMBER: Arg = { name: "n", label: "o número", pattern: /^[1-9]\d{0,8}$/ };
 export const TEXT: Arg = { name: "texto", label: "o texto entre aspas", orFile: true };
 
@@ -95,7 +96,7 @@ export class Input {
   }
 }
 
-const KEY = /^(?:ep|t|b|l|p)-\d+$/i;
+const KEY = /^(?:ep|t|b|l|p|s)-\d+$/i;
 const normalized = (value: string): string => (KEY.test(value) ? value.toUpperCase() : value);
 
 function checkValue(typed: string, what: string, spec: Arg | Option, command: string): string {

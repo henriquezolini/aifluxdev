@@ -48,7 +48,11 @@ export const EVENT_GROUPS = {
   },
   pendencias: {
     label: "Pendências e decisões",
-    types: ["pendencia_criada", "pendencia_resolvida", "decisao_registrada"],
+    types: ["pendencia_criada", "pendencia_editada", "pendencia_resolvida", "decisao_registrada"],
+  },
+  pedidos: {
+    label: "Pedidos",
+    types: ["pedido_criado", "pedido_respondido", "pedido_concluido", "pedido_retirado"],
   },
   documentos: {
     label: "Documentos",

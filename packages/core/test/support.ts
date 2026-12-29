@@ -9,6 +9,7 @@ import {
   type DocType,
   type DocumentMeta,
   type Epic,
+  type EpicRequest,
   type EpicSnapshot,
   type GitFacts,
   type Pendency,
@@ -137,6 +138,20 @@ export const pendency = (patch: Partial<Pendency> = {}): Pendency => ({
   status: "aberta",
   answer: null,
   resolvedAt: null,
+  ...patch,
+});
+
+export const request = (patch: Partial<EpicRequest> = {}): EpicRequest => ({
+  key: "S-1",
+  epicKey: "EP-1",
+  text: "Revise as pendências",
+  status: "aberto",
+  createdAt: NOW,
+  sessionId: null,
+  answer: null,
+  answeredAt: null,
+  proposals: [],
+  closedAt: null,
   ...patch,
 });
 

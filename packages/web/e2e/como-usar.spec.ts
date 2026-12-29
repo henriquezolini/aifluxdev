@@ -29,7 +29,7 @@ test("8: abre pela barra e pela tecla, copia e busca", async ({ page, context })
   await conferirAcessibilidade(page);
   await capturar(page, "07", "como-usar");
   const cards = page.getByRole("list", { name: "Atalhos" }).locator("> li");
-  await expect(cards).toHaveCount(7);
+  await expect(cards).toHaveCount(8);
   await page.locator("#atalhos").evaluate((element) => element.scrollIntoView());
   await capturar(page, "07", "como-usar-atalhos");
   await page

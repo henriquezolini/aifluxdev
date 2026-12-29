@@ -3,6 +3,7 @@ import {
   commitGuide,
   DOC_TYPE_LABELS,
   type Epic,
+  type EpicRequest,
   isBlocking,
   keysWithAgents,
   type NextActionSnapshot,
@@ -357,6 +358,20 @@ export function phaseValues(scene: OrderScene, action: Action): Values {
 }
 
 const WORKABLE: readonly Epic["phase"][] = ["planejar", "revisar", "executar"];
+
+export function requestValues(scene: OrderScene, request: EpicRequest | null): Values {
+  const { pendencies } = scene.snapshot;
+  const open = pendencies.filter(({ status }) => status === "aberta").length;
+  return {
+    ...changeValues(scene, request ? scene.snapshot.epic : null),
+    semPedido: request === null,
+    pedido: request?.key,
+    texto: request?.text,
+    haAbertas: open > 0,
+    abertasNoEpico: plural(open, "pendência aberta", "pendências abertas"),
+    documentos: scene.snapshot.documents.length > 0,
+  };
+}
 
 export function changeValues(scene: OrderScene, epic: Epic | null): Values {
   const phase = epic?.phase;

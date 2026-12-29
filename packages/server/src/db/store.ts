@@ -7,11 +7,12 @@ import { oracleRepo } from "./repo/oracle.ts";
 import { decisionRepo, pendencyRepo } from "./repo/pendencies.ts";
 import { pullRequestRepo } from "./repo/pull-requests.ts";
 import { releaseRepo } from "./repo/releases.ts";
+import { requestRepo } from "./repo/requests.ts";
 import { sessionRepo } from "./repo/sessions.ts";
 import { stepRepo } from "./repo/steps.ts";
 import { taskRepo } from "./repo/tasks.ts";
 
-export type KeyKind = "EP" | "T" | "B" | "P" | "D" | "L";
+export type KeyKind = "EP" | "T" | "B" | "P" | "D" | "L" | "S";
 
 const NEXT_KEY = `INSERT INTO counters (company_id, kind, value) VALUES (:companyId, :kind, 1)
   ON CONFLICT (company_id, kind) DO UPDATE SET value = value + 1 RETURNING value`;
@@ -21,6 +22,7 @@ const KEYED_TABLES = {
   tasks: "tasks",
   pendencies: "pendencies",
   releases: "releases",
+  requests: "requests",
 } as const;
 
 export type KeyedTable = keyof typeof KEYED_TABLES;
@@ -31,6 +33,7 @@ export function createStore(db: Database) {
     epics: epicRepo(db),
     tasks: taskRepo(db),
     pendencies: pendencyRepo(db),
+    requests: requestRepo(db),
     decisions: decisionRepo(db),
     documents: documentRepo(db),
     pullRequests: pullRequestRepo(db),

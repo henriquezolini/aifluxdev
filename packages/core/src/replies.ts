@@ -4,6 +4,7 @@ import type { Decision } from "./model/decision.ts";
 import type { DeployStep } from "./model/deploy-step.ts";
 import type { DocumentMeta } from "./model/document.ts";
 import type { Epic } from "./model/epic.ts";
+import type { EpicRequest } from "./model/epic-request.ts";
 import type { Event } from "./model/event.ts";
 import type { OracleConversation, OracleMessage } from "./model/oracle.ts";
 import type { Pendency } from "./model/pendency.ts";
@@ -49,18 +50,21 @@ export type IdleEpic = {
   actions: Action[];
   stopped: { taskKeys: string[]; ended: boolean } | null;
 };
+export type RequestsOfEpic = { epic: Epic; requests: EpicRequest[] };
 export type ActiveSession = Session & {
   epicTitle: string | null;
   tasks: (Pick<Task, "key" | "title" | "epicKey" | "agent"> & {
     checked: number;
     criteria: number;
   })[];
+  request: Pick<EpicRequest, "key" | "text"> | null;
   isWorking: boolean;
 };
 export type HomeReport = {
   yours: WaitingEpic[];
   waitingOthers: WaitingEpic[];
   idleEpics: IdleEpic[];
+  idleRequests: RequestsOfEpic[];
   activeSessions: ActiveSession[];
 };
 export type HistoryPage = {

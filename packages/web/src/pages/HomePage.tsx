@@ -22,6 +22,7 @@ import { countText } from "../epic/Aside.tsx";
 import { LastSignal } from "../epic/LastSignal.tsx";
 import { answerLabel, holdsText, PendencyDialog } from "../epic/PendencyDialog.tsx";
 import { taskLink } from "../epic/Progress.tsx";
+import { requestCommand } from "../epic/RequestDialog.tsx";
 import { cx } from "../lib/class-names.ts";
 import { formatDateTime, plural, withoutMarks } from "../lib/format.ts";
 import { useCurrentCompany } from "../shell/CompanyScope.tsx";
@@ -199,7 +200,8 @@ function targetOf(companyId: string, epic: Epic, action: Action): { to: string; 
   if (epic.kind === "global") return bugActionLink(companyId, action);
   const to = epicPath(companyId, epic);
   if (STEPS.includes(action.code)) return { to, label: "Ver o passo" };
-  return { to: `${to}?acao=${action.code}`, label: actionLabel(action.code, epic.track) };
+  const ref = action.target?.kind === "pedido" ? `&ref=${action.target.ref}` : "";
+  return { to: `${to}?acao=${action.code}${ref}`, label: actionLabel(action.code, epic.track) };
 }
 
 function criteriaText(tasks: HomeReport["activeSessions"][number]["tasks"]): string {
@@ -210,11 +212,20 @@ function criteriaText(tasks: HomeReport["activeSessions"][number]["tasks"]): str
 
 function Report({ home, companyId }: { home: HomeReport; companyId: string }) {
   const [answering, setAnswering] = useState<Pendency | null>(null);
-  const { yours, waitingOthers, idleEpics, activeSessions } = home;
+  const { yours, waitingOthers, idleEpics, idleRequests, activeSessions } = home;
+  const idle = [
+    ...idleEpics.map((item) => ({
+      ...item,
+      requests: idleRequests.find(({ epic }) => epic.key === item.epic.key)?.requests ?? [],
+    })),
+    ...idleRequests
+      .filter(({ epic }) => !idleEpics.some((item) => item.epic.key === epic.key))
+      .map((item) => ({ ...item, actions: [], stopped: null })),
+  ];
   const working = activeSessions.filter(({ isWorking }) => isWorking);
   const total = (groups: typeof yours) => groups.flatMap(({ actions }) => actions).length;
   const first = yours[0]?.actions[0];
-  const isQuiet = [yours, waitingOthers, idleEpics, working].every(({ length }) => length === 0);
+  const isQuiet = [yours, waitingOthers, idle, working].every(({ length }) => length === 0);
 
   return (
     <div className="space-y-8">
@@ -258,7 +269,7 @@ function Report({ home, companyId }: { home: HomeReport; companyId: string }) {
       )}
       {working.length > 0 && (
         <Section turn="claude_trabalhando" title="Claude trabalhando" count={working.length}>
-          {working.map(({ id, epicKey, epicTitle, role, tasks, lastSeenAt }) => (
+          {working.map(({ id, epicKey, epicTitle, role, tasks, request, lastSeenAt }) => (
             <li
               key={id}
               data-session={id}
@@ -277,7 +288,14 @@ function Report({ home, companyId }: { home: HomeReport; companyId: string }) {
                 <span className="text-text-muted">Conversa sem épico</span>
               )}
               <div className="min-w-0">
-                {tasks.length === 0 && <p className="font-medium">Sem tarefa em andamento</p>}
+                {tasks.length === 0 && !request && (
+                  <p className="font-medium">Sem tarefa em andamento</p>
+                )}
+                {request && (
+                  <p className="truncate font-medium">
+                    <Key>{request.key}</Key> {request.text}
+                  </p>
+                )}
                 {tasks.map((task) => (
                   <p key={task.key} className="truncate font-medium">
                     <Key
@@ -306,9 +324,9 @@ function Report({ home, companyId }: { home: HomeReport; companyId: string }) {
           ))}
         </Section>
       )}
-      {idleEpics.length > 0 && (
-        <Section turn="claude_parado" title="Parado, esperando o Claude" count={idleEpics.length}>
-          {idleEpics.map(({ epic, actions, stopped }) => (
+      {idle.length > 0 && (
+        <Section turn="claude_parado" title="Parado, esperando o Claude" count={idle.length}>
+          {idle.map(({ epic, actions, stopped, requests }) => (
             <EpicGroup key={epic.key} companyId={companyId} epic={epic}>
               {actions.map(({ code, title, detail, command, newConversation }) => (
                 <Line
@@ -325,6 +343,15 @@ function Report({ home, companyId }: { home: HomeReport; companyId: string }) {
                       <CommandLine command={command} newConversation={newConversation ?? false} />
                     )
                   }
+                />
+              ))}
+              {requests.map(({ key, text }) => (
+                <Line
+                  key={key}
+                  code="atender_pedido"
+                  title={`Atender o pedido ${key}`}
+                  detail={text}
+                  action={<CommandLine command={requestCommand(key)} newConversation />}
                 />
               ))}
             </EpicGroup>

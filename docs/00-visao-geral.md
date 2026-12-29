@@ -40,6 +40,7 @@ Claude Code ── atalho /flux:seguir ──> CLI flux ──> API (regras) ─
 | Bug | Tarefa de tipo bug. É **do épico** (nasceu nele) ou **global** | `B-45` |
 | Critério | Condição verificável de uma tarefa, marcada com evidência | `T-101 #2` |
 | Pendência | Algo que depende de você ou de terceiros: decisão, dependência externa ou pergunta | `P-7` |
+| Pedido | Um texto livre seu sobre um épico, atendido fora do trabalho da fase, com a resposta guardada | `S-1` |
 | Decisão | Registro datado do que foi decidido | `D-3` |
 | Documento | Conteúdo produzido: tipo fixo, ligado ao épico, à fase e, se couber, à tarefa | `EP-12/plano` |
 | PR | Pull request de um repositório do épico ou de um bug | — |
@@ -98,7 +99,7 @@ Estas regras ficam no código (`packages/core`), com teste. Não dependem de pro
 4c. PR só é registrado com título, link, repositório, branch já registrada em alguma tarefa do épico (ou bug do lote) e a descrição. A descrição tem de ter as seções do padrão de PR da empresa e não pode conter termo proibido (coautoria, assinatura de ferramenta, link de sessão e, se a empresa pedir, menção ao painel). A recusa lista o que falta.
 5. `bloquear` exige o motivo. Se o bloqueio depende de você, exige a pendência ligada.
 6. `conferir` exige que a sessão **não** seja a que entregou a tarefa nem qualquer sessão que trabalhou nela ou lançou o agente que trabalhou. Aprovar exige evidência; reprovar exige motivo e, se houver defeito, o bug registrado.
-7. Sessão nunca leva tarefa a `done` nem a `discarded`. Sessão nunca resolve pendência.
+7. Sessão nunca leva tarefa a `done` nem a `discarded`. Sessão nunca resolve nem edita pendência: na resposta de um pedido ela propõe, e só você aplica, uma a uma ou em lote. Proposta de pendência que mudou depois da resposta não é aplicada.
 8. Repetir o status atual é aceito e não faz nada.
 
 **Bugs**
@@ -144,6 +145,7 @@ Uma função pura, `nextAction(épico)`, decide o que a tela e o `flux proximo` 
 | Fase em `trabalho`, com sessão ativa | Claude, trabalhando | Tarefa atual e há quanto tempo deu sinal |
 | Pendência de decisão ou de pergunta que segura a fase atual ou a seguinte | Você | "Responder P-7", com as opções e a recomendação |
 | Pendência de dependência externa | Terceiros | Aparece em "Esperando terceiros", com o botão "Chegou a resposta". Não entra em "Sua vez" |
+| Pedido respondido | Você | "Ler a resposta de S-1". O pedido sem resposta não muda a vez da fase: o Início mostra o atalho dele em "Parado, esperando o Claude" |
 | Fase `entregue` | Você | O que ler e o botão: aprovar ou devolver |
 | `conferir` em `trabalho` | Claude, **conversa nova** | "Abra uma conversa nova e digite `/flux:seguir EP-12`" |
 | `subir` | Você e Claude, alternando | Próximo passo do roteiro |

@@ -7,6 +7,7 @@ import {
   CRITICALITIES,
   type Decision,
   type DocumentMeta,
+  type EpicRequest,
   type Event,
   MAX_BUGS_PER_PAGE,
   type Pendency,
@@ -30,6 +31,7 @@ import {
   oneOf,
   PLACE,
   RELEASE,
+  REQUEST,
   TASK,
   text,
 } from "../args.ts";
@@ -44,7 +46,17 @@ import {
   repoLine,
 } from "../render/epics.ts";
 import { type Answer, oneLine } from "../render/output.ts";
-import { bugLine, eventLine, joined, pendencyLine, taskLine, taskPage } from "../render/tasks.ts";
+import {
+  bugLine,
+  eventLine,
+  joined,
+  pendencyLine,
+  pendencyText,
+  requestLine,
+  requestPage,
+  taskLine,
+  taskPage,
+} from "../render/tasks.ts";
 import type {
   EpicDetail,
   EpicWithActions,
@@ -82,7 +94,9 @@ const ORDERS_OF_BUGS: Readonly<Record<string, string>> = {
   publicar: "bugs-publicar",
   subir: "bugs-subir",
 };
-const ORDER_KEYS: Readonly<Record<string, { epico?: number; lote?: number; bugs?: number }>> = {
+const ORDER_KEYS: Readonly<
+  Record<string, { epico?: number; lote?: number; pedido?: number; bugs?: number }>
+> = {
   novo: {},
   bug: { epico: 1 },
   "bugs-globais": { bugs: Infinity },
@@ -90,6 +104,7 @@ const ORDER_KEYS: Readonly<Record<string, { epico?: number; lote?: number; bugs?
   "bugs-publicar": { lote: 1 },
   "bugs-subir": { lote: 1 },
   mudar: { epico: 1 },
+  pedir: { pedido: 1 },
 };
 const NEEDS_KEY = new Map([
   ["bugs-publicar", "a chave do lote (L-n)"],
@@ -109,14 +124,15 @@ function readOrder(wanted: string, rest: readonly string[]): Record<string, stri
   const keys = {
     epico: words.filter((word) => EPIC.pattern?.test(word)),
     lote: words.filter((word) => RELEASE.pattern?.test(word)),
+    pedido: words.filter((word) => REQUEST.pattern?.test(word)),
     bugs: words.filter((word) => /^B-\d+$/.test(word)),
   };
-  const known = [...keys.epico, ...keys.lote, ...keys.bugs];
+  const known = [...keys.epico, ...keys.lote, ...keys.pedido, ...keys.bugs];
   const strange = words.find((word) => !known.includes(word));
   if (strange !== undefined) {
     throw misuse(`Depois da ordem só entram chaves, e veio "${oneLine(strange, 60)}".`, "proximo");
   }
-  for (const kind of ["epico", "lote", "bugs"] as const) {
+  for (const kind of ["epico", "lote", "pedido", "bugs"] as const) {
     if (keys[kind].length > (allowed[kind] ?? 0)) {
       throw misuse(`A ordem ${nome} não aceita ${keys[kind].join(" ")}.`, "proximo");
     }
@@ -127,6 +143,7 @@ function readOrder(wanted: string, rest: readonly string[]): Record<string, stri
     nome,
     ...(keys.epico[0] ? { epico: keys.epico[0] } : {}),
     ...(keys.lote[0] ? { lote: keys.lote[0] } : {}),
+    ...(keys.pedido[0] ? { pedido: keys.pedido[0] } : {}),
     ...(keys.bugs.length > 0 ? { bugs: keys.bugs.join(",") } : {}),
   };
 }
@@ -268,13 +285,36 @@ export const readCommands: readonly Command[] = [
   {
     name: "pendencia listar",
     args: [EPIC],
+    options: { abertas: flag },
+    run: async (flux, input) => {
+      const path = `/epicos/${input.get("epico")}/pendencias`;
+      if (!input.has("abertas")) {
+        return listed<Pendency>(flux, path, "Nenhuma pendência.", pendencyLine);
+      }
+      const { data: all, next } = await flux.api.read<Pendency[]>(path);
+      const data = all.filter(({ status }) => status === "aberta");
+      const lines = data.length > 0 ? data.flatMap(pendencyText) : ["Nenhuma pendência aberta."];
+      return { data, next, lines, anyLength: true };
+    },
+  },
+  {
+    name: "pedido listar",
+    args: [EPIC],
     run: (flux, input) =>
-      listed<Pendency>(
+      listed<EpicRequest>(
         flux,
-        `/epicos/${input.get("epico")}/pendencias`,
-        "Nenhuma pendência.",
-        pendencyLine,
+        `/epicos/${input.get("epico")}/pedidos`,
+        "Nenhum pedido.",
+        requestLine,
       ),
+  },
+  {
+    name: "pedido ver",
+    args: [REQUEST],
+    run: async (flux, input) => {
+      const { data, next } = await flux.api.read<EpicRequest>(`/pedidos/${input.get("pedido")}`);
+      return { data, next, lines: requestPage(data), anyLength: true };
+    },
   },
   {
     name: "decisao listar",

@@ -80,6 +80,7 @@ Prefixo `/api`. Corpo e resposta em JSON, validados com os esquemas zod do `core
 | `POST /epicos/:e/bugs` | Cria bug; aplica `classifyBug`; se `origin = global`, cria em `EP-0` com `foundInEpicKey` |
 | `POST /tarefas/:t/transferir-para-global` | Só você |
 | `GET/POST /epicos/:e/pendencias` · `POST /pendencias/:p/resolver` | Resolver é só seu; gera uma `Decision` |
+| `GET/POST /epicos/:e/pedidos` · `GET /pedidos/:s` · `POST /pedidos/:s/responder` · `/concluir` · `/retirar` | Responder é da sessão e não aplica nada. Concluir e retirar são só seus; concluir aplica as propostas aceitas em uma transação e recusa se a resposta mudou depois de lida |
 | `GET/POST /epicos/:e/decisoes` | Decisão registrada por sessão fica com `source = sessao` |
 | `GET /epicos/:e/documentos` · `POST .../rascunho` · `POST .../documentos` · `GET /documentos/:id` · `GET /documentos/:id/conteudo?v=` | Documentos. As três primeiras existem também em `/lotes/:l/documentos`, para o `pedido-aprovacao` do lote, guardado em `arquivos/<empresa>/<L-n>/` |
 | `GET/POST /epicos/:e/prs` · `PATCH /prs/:id` · `POST /prs/:id/sincronizar` | PRs. `POST` aplica a regra 4c. `sincronizar` lê pelo `gh`. `GET/POST /lotes/:l/prs` faz o mesmo para os PRs de um lote, cada um com o bug dono |
@@ -89,7 +90,7 @@ Prefixo `/api`. Corpo e resposta em JSON, validados com os esquemas zod do `core
 | `PUT /lotes/:l/passos` · `POST /lotes/:l/passos/:n/feito` · `POST .../conferir` | Passos do lote, cada um com o bug dono |
 | `POST /sessoes` · `POST /sessoes/:s/sinal` · `POST /sessoes/:s/fim` · `GET /sessoes/:s` | Registro, batimento e fim. Toda chamada de sessão em qualquer rota também atualiza `lastSeenAt` |
 | `GET /epicos/:e/eventos?antes=&limite=` · `GET /tarefas/:t/eventos` | Histórico, paginado |
-| `GET /epicos/:e/ordem?fase=` · `GET /empresas/:c/ordem?nome=&lote=&bugs=&epico=` | A ordem de trabalho. A primeira é a do épico no ponto em que ele está. A segunda entrega, pelo nome, as ordens que não são de fase: `novo`, `bug`, `bugs-globais`, `bugs-conferir`, `bugs-publicar` e `bugs-subir` (com `lote`), `mudar` (com `epico`). Nesta etapa as duas devolvem um texto mínimo, montado a partir de `nextActions`; o texto real vem na etapa 06 |
+| `GET /epicos/:e/ordem?fase=` · `GET /empresas/:c/ordem?nome=&lote=&bugs=&epico=&pedido=` | A ordem de trabalho. A primeira é a do épico no ponto em que ele está. A segunda entrega, pelo nome, as ordens que não são de fase: `novo`, `bug`, `bugs-globais`, `bugs-conferir`, `bugs-publicar` e `bugs-subir` (com `lote`), `mudar` (com `epico`). Nesta etapa as duas devolvem um texto mínimo, montado a partir de `nextActions`; o texto real vem na etapa 06 |
 | `GET /eventos/stream?empresa=` | SSE |
 
 ### 5. Tempo real (`src/sse.ts`)

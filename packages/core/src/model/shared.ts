@@ -6,6 +6,7 @@ export const taskKeySchema = z.string().regex(/^[TB]-\d+$/);
 export const pendencyKeySchema = z.string().regex(/^P-\d+$/);
 export const decisionKeySchema = z.string().regex(/^D-\d+$/);
 export const releaseKeySchema = z.string().regex(/^L-\d+$/);
+export const requestKeySchema = z.string().regex(/^S-\d+$/);
 export const slugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 export const AGENT_NAME = /^[\p{L}\p{N}](?:[\p{L}\p{N} ._-]{0,38}[\p{L}\p{N}])?$/u;
 export const agentNameSchema = z.string().trim().regex(AGENT_NAME, {

@@ -253,6 +253,45 @@ test("ordens por nome, e a forma do atalho /flux:bugs", async () => {
   await a.recusado("proximo", "EP-1", "--fase", "subir");
 });
 
+test("pedido: criar, seguir a ordem, propor e reler", async () => {
+  const { a, voce, gravar } = cena;
+  await criarEpico(await noServidor());
+  const pendencia = await gravar("pendencia.json", {
+    tipo: "pergunta",
+    titulo: "Qual separador?",
+    detalhe: "Linha um\nLinha dois",
+    bloqueia: { escopo: "inicio" },
+  });
+  await a.ok("pendencia", "criar", "EP-1", "--arquivo", pendencia);
+  const inteira = (await a.ok("pendencia", "listar", "EP-1", "--abertas")).texto;
+  expect(inteira).toContain("Detalhe: Linha um\nLinha dois");
+
+  const criado = await a.ok("pedido", "criar", "EP-1", "Revise as pendências");
+  expect(criado.texto).toContain("S-1 · Aberto · Revise as pendências");
+  expect(criado.proximo).toBe("flux proximo --ordem pedir S-1");
+  expect((await a.ok("proximo", "--ordem", "pedir", "s-1")).texto).toContain("O pedido S-1");
+  await a.errado("proximo", "--ordem", "pedir", "EP-1");
+  await a.ok("proximo", "--ordem", "pedir");
+
+  const resposta = await gravar("resposta.md", "Perdeu o sentido.");
+  const errada = await gravar("errada.json", [{ pendencia: "P-1", acao: "apagar", motivo: "x" }]);
+  await a.recusado("pedido", "responder", "S-1", "--arquivo", resposta, "--propostas", errada);
+  const propostas = await gravar("propostas.json", [
+    { pendencia: "P-1", acao: "encerrar", motivo: "A tela saiu" },
+  ]);
+  const feito = await a.ok(
+    ...["pedido", "responder", "S-1", "--arquivo", resposta, "--propostas", propostas],
+  );
+  expect(feito.texto).toContain("S-1 respondido, com 1 proposta");
+  expect(feito.proximo).toContain("na tela, em EP-1");
+  const { answeredAt } = await voce.ler<{ answeredAt: string }>("/pedidos/S-1");
+  await voce.criar("/pedidos/S-1/concluir", { accepted: ["P-1"], answeredAt });
+  const visto = (await a.ok("pedido", "ver", "S-1")).texto;
+  expect(visto).toContain("P-1 · Encerrar · A tela saiu · Aplicada");
+  expect((await a.ok("pedido", "listar", "EP-1")).texto).toContain("S-1 · Concluído");
+  await a.recusado("pedido", "responder", "S-1", "De novo");
+});
+
 test("arquivo novo: caminho na pasta de entrada da conversa, sem sair dela", async () => {
   const { a, servidor } = cena;
   await criarEpico(await noServidor());

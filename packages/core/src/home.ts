@@ -9,7 +9,13 @@ import {
   type NextActionSnapshot,
   nextAction,
 } from "./next-action.ts";
-import type { ActiveSession, HomeReport, IdleEpic, WaitingEpic } from "./replies.ts";
+import type {
+  ActiveSession,
+  HomeReport,
+  IdleEpic,
+  RequestsOfEpic,
+  WaitingEpic,
+} from "./replies.ts";
 import { runningTasks } from "./task-machine.ts";
 import { waitingSince } from "./waiting.ts";
 
@@ -65,9 +71,26 @@ export function buildHome(
   const working = new Set(
     views.flatMap(({ actions }) => actions.flatMap((action) => action.working?.sessionId ?? [])),
   );
+  const isActive = (sessionId: string | null) =>
+    openSessions.some((session) => session.id === sessionId && isSessionActive(session, now));
+  const waiting = views
+    .map(({ snapshot: { epic, requests } }) => ({
+      epic,
+      requests: requests.filter(({ status }) => status === "aberto"),
+    }))
+    .filter(({ requests }) => requests.length > 0);
+  const idleRequests: RequestsOfEpic[] = waiting
+    .map(({ epic, requests }) => ({
+      epic,
+      requests: requests.filter(({ sessionId }) => !isActive(sessionId)),
+    }))
+    .filter(({ requests }) => requests.length > 0);
   const describe = (session: Session): ActiveSession => {
     const tasks = runningTasks(session.id, allTasks);
-    const epicKey = tasks[0]?.epicKey ?? session.epicKey;
+    const request = waiting
+      .flatMap(({ requests }) => requests)
+      .find(({ sessionId }) => sessionId === session.id);
+    const epicKey = tasks[0]?.epicKey ?? request?.epicKey ?? session.epicKey;
     const epic = scenes.find(({ snapshot }) => snapshot.epic.key === epicKey)?.snapshot.epic;
     return {
       ...session,
@@ -81,7 +104,9 @@ export function buildHome(
         checked: criteria.filter(({ checked }) => checked).length,
         criteria: criteria.length,
       })),
-      isWorking: tasks.length > 0 || epicKey === null || working.has(session.id),
+      request: request ? { key: request.key, text: request.text } : null,
+      isWorking:
+        tasks.length > 0 || request !== undefined || epicKey === null || working.has(session.id),
     };
   };
 
@@ -95,6 +120,7 @@ export function buildHome(
         actions: actions.filter(({ actor }) => actor === "claude"),
         stopped: stoppedTasks(snapshot, openSessions, now),
       })),
+    idleRequests,
     activeSessions: openSessions.filter((session) => isSessionActive(session, now)).map(describe),
   };
 }

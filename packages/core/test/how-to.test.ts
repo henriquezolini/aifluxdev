@@ -50,6 +50,7 @@ test.each(epicPath(PHASES_COMPLETA).map((item) => [item.phase, item] as const))(
           roundExecutionSessionIds: [],
           sessions: [],
           releases: [],
+          requests: [],
         },
         NOW,
       );

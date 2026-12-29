@@ -7,6 +7,7 @@ import { criterionInputSchema } from "./model/criterion.ts";
 import { DEPLOY_STEP_KINDS } from "./model/deploy-step.ts";
 import { docTypeSchema } from "./model/document.ts";
 import { verdictSchema } from "./model/epic.ts";
+import { PROPOSAL_ACTIONS, pendencyChangesSchema } from "./model/epic-request.ts";
 import { PENDENCY_KINDS, pendencySchema } from "./model/pendency.ts";
 import { phaseSchema, trackSchema } from "./model/phase.ts";
 import { pullRequestSchema } from "./model/pull-request.ts";
@@ -18,9 +19,11 @@ import {
   pendencyKeySchema,
   positiveIntSchema,
   repoNameSchema,
+  requestKeySchema,
   sessionIdSchema,
   slugSchema,
   taskKeySchema,
+  timestampSchema,
 } from "./model/shared.ts";
 import {
   bugTaskInputSchema,
@@ -284,6 +287,24 @@ export const pendencyInputSchema = z.strictObject({
 });
 export const answerSchema = z.strictObject({ answer: text });
 export const decisionInputSchema = z.strictObject({ text });
+export const requestInputSchema = z.strictObject({ text });
+export const proposalInputSchema = z.strictObject({
+  pendencyKey: pendencyKeySchema,
+  action: z.enum(PROPOSAL_ACTIONS),
+  reason: title,
+  into: pendencyKeySchema.optional(),
+  answer: title.optional(),
+  changes: pendencyChangesSchema.optional(),
+});
+export const proposalBatchSchema = z.strictObject({ proposals: z.array(proposalInputSchema) });
+export const requestAnswerSchema = z.strictObject({
+  answer: text,
+  proposals: z.array(proposalInputSchema).default([]),
+});
+export const concludeRequestSchema = z.strictObject({
+  accepted: z.array(pendencyKeySchema).default([]),
+  answeredAt: timestampSchema,
+});
 export const noteInputSchema = z.strictObject({ text });
 
 const documentRequest = {
@@ -386,6 +407,7 @@ export const WORK_ORDERS = [
   "bugs-publicar",
   "bugs-subir",
   "mudar",
+  "pedir",
 ] as const;
 export const workOrderQuerySchema = z
   .object({
@@ -395,6 +417,7 @@ export const workOrderQuerySchema = z
       .regex(/^L-\d+$/)
       .optional(),
     epico: epicKeySchema.optional(),
+    pedido: requestKeySchema.optional(),
     bugs: z.string().optional(),
   })
   .refine(({ nome, lote }) => !["bugs-publicar", "bugs-subir"].includes(nome) || lote, {

@@ -41,7 +41,11 @@ export class Flux {
     return path === undefined ? input.get(name) : this.readText(path);
   }
 
-  inputFile<Name extends InputFileName>(name: Name, input: Input): InputFileOf<Name> {
-    return accept(readInputFile(name, this.readText(input.get("arquivo")), this.command));
+  inputFile<Name extends InputFileName>(
+    name: Name,
+    input: Input,
+    option = "arquivo",
+  ): InputFileOf<Name> {
+    return accept(readInputFile(name, this.readText(input.get(option)), this.command));
   }
 }

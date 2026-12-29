@@ -73,7 +73,7 @@ allowed-tools: Bash(flux *) Bash(FLUX_SESSION=* flux *)
 Siga a ordem de trabalho acima, à risca. Se ela disser que a vez não é sua, apenas informe isso.
 ```
 
-`$ARGUMENTS` só entra na linha de comando onde o que se espera é chave (`EP-n`, `L-n`, `B-n`) ou uma das palavras de `/flux:bugs`; o `flux` recusa qualquer outro texto nesses lugares. Texto livre (`/flux:novo`, `/flux:bug`, `/flux:mudar`) nunca vai para dentro do `` !`...` ``: aspas, crases e `$()` quebrariam ou executariam. Nesses atalhos a ordem é pedida sem argumento, e o que você digitou fica no corpo da skill, depois da ordem, sob "O que eu pedi". Em `/flux:mudar`, a ordem manda o Claude achar o `EP-n` no pedido e rodar `flux proximo --ordem mudar EP-n`.
+`$ARGUMENTS` só entra na linha de comando onde o que se espera é chave (`EP-n`, `L-n`, `B-n`) ou uma das palavras de `/flux:bugs`; o `flux` recusa qualquer outro texto nesses lugares. Texto livre (`/flux:novo`, `/flux:bug`, `/flux:mudar`, `/flux:pedir`) nunca vai para dentro do `` !`...` ``: aspas, crases e `$()` quebrariam ou executariam. Nesses atalhos a ordem é pedida sem argumento, e o que você digitou fica no corpo da skill, depois da ordem, sob "O que eu pedi". Em `/flux:mudar`, a ordem manda o Claude achar o `EP-n` no pedido e rodar `flux proximo --ordem mudar EP-n`.
 
 Os arquivos `SKILL.md` são gerados do catálogo da etapa 04 (`pnpm --filter @flux/plugin gerar`), e um teste falha se estiverem desatualizados.
 
@@ -87,6 +87,7 @@ Os arquivos `SKILL.md` são gerados do catálogo da etapa 04 (`pnpm --filter @fl
 | `/flux:bugs conferir [B-n ...]` | A conferência dos bugs em `review`, em conversa nova, até 10 por conversa |
 | `/flux:bugs publicar L-n` · `/flux:bugs subir L-n` | A publicação e a subida de um lote |
 | `/flux:mudar EP-n <o que mudar>` | A ordem de alteração fora de fase: ler o épico, registrar a mudança como tarefa ou decisão, e seguir |
+| `/flux:pedir S-n` · `/flux:pedir EP-n <o que você quer>` | A ordem de um pedido livre. O texto é registrado no épico antes de ser atendido |
 | `/flux:planejar`, `/flux:revisar`, `/flux:executar`, `/flux:conferir`, `/flux:publicar`, `/flux:subir` | `flux proximo EP-n --fase <fase>`. O servidor recusa se o épico não está nessa fase, dizendo em qual está |
 
 Os textos das ordens vêm do servidor (etapa 06). A skill nunca contém regra do fluxo.

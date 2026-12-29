@@ -10,6 +10,7 @@ import {
   type RepoUsage,
   type Result,
   requirePhase,
+  takeRequest,
   type WorkOrderQuery,
 } from "@flux/core";
 import { epicExample, prStandardText } from "../orders/blocks.ts";
@@ -71,6 +72,9 @@ function deliver(
   repositories: RepoUsage[] = [],
 ): Result<WorkOrder> {
   return write(ctx, (record) => {
+    if (request.request && scope.actor?.kind === "sessao") {
+      ctx.store.requests.update(company.id, takeRequest(request.request, scope.actor.sessionId));
+    }
     const order: BuiltOrder = buildOrder(
       loadScene(ctx, scope, company, epic, repositories),
       request,
@@ -121,12 +125,18 @@ export function namedOrder(
 ): Result<WorkOrder> {
   const company = findCompany(ctx, companyId);
   if (!company.ok) return company;
-  const epicKey = query.epico ?? GLOBAL_EPIC_KEY;
+  const asked =
+    query.pedido === undefined ? null : ctx.store.requests.find(companyId, query.pedido);
+  if (query.pedido !== undefined && !asked) {
+    return notFound(`Pedido ${query.pedido}`, "veja os pedidos do épico: flux pedido listar EP-n");
+  }
+  const epicKey = asked?.epicKey ?? query.epico ?? GLOBAL_EPIC_KEY;
   const epic = ctx.store.epics.find(companyId, epicKey);
   if (!epic) return notFound(epicKey, "confira a chave: flux situacao");
   const request: OrderRequest = {
     ...query,
     bugs: bugs?.split(",").filter(Boolean) ?? [],
+    ...(asked ? { request: asked } : {}),
   };
   if (query.lote !== undefined) {
     const release = ctx.store.releases.find(companyId, query.lote);

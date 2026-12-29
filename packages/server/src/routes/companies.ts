@@ -183,7 +183,7 @@ export const companyRoutes = [
   ),
   route.get(
     "/empresas/:c/ordem",
-    "Ordem de trabalho pelo `nome`, com `lote` ou `epico` quando preciso. Liga a sessão ao épico, menos em `novo` e `bug`",
+    "Ordem de trabalho pelo `nome`, com `lote`, `epico` ou `pedido` quando preciso. Liga a sessão ao épico, menos em `novo` e `bug`",
     ({ ctx, scope, param, queries }) => {
       const query = parseInput(workOrderQuerySchema, queries());
       return query.ok ? namedOrder(ctx, scope, param("c"), query.value) : query;

@@ -5,6 +5,7 @@ import type {
   DeployStep,
   DocumentMeta,
   Epic,
+  EpicRequest,
   Event,
   Missing,
   Pendency,
@@ -28,6 +29,7 @@ export type TaskReply = Changed & WithActions<{ task: Task; summaries: string[] 
 export type TasksReply = WithActions<{ tasks: Task[] }>;
 export type BugReply = WithActions<{ bug: Task }>;
 export type PendencyReply = WithActions<{ pendency: Pendency }>;
+export type RequestReply = Changed & WithActions<{ request: EpicRequest }>;
 export type DecisionReply = WithActions<{ decision: Decision }>;
 export type DocumentReply = { document: DocumentMeta; version: number };
 export type DraftReply = {

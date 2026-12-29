@@ -5,6 +5,7 @@ import {
   type InputSchema,
   parseInput,
   pendencyInputSchema,
+  proposalBatchSchema,
   releaseStepsSchema,
   taskBatchSchema,
   taskEditSchema,
@@ -32,6 +33,16 @@ const TASK_FIELDS = {
 } as const satisfies Fields;
 
 const STEP_FIELDS = { tipo: "kind", titulo: "title", bug: "taskKey" } as const satisfies Fields;
+
+const PENDENCY_FIELDS = {
+  tipo: "kind",
+  titulo: "title",
+  detalhe: "detail",
+  opcoes: "options",
+  recomendacao: "recommendation",
+  quemDecide: "whoDecides",
+  bloqueia: { name: "blocks", fields: { escopo: "scope", ref: "ref", nota: "note" } },
+} as const satisfies Fields;
 
 const CRITERION = { texto: "Exporta em CSV", comoVerificar: "pnpm test e abrir o arquivo" };
 
@@ -109,15 +120,7 @@ export const INPUT_FILES = {
   },
   pendencia: {
     schema: pendencyInputSchema,
-    fields: {
-      tipo: "kind",
-      titulo: "title",
-      detalhe: "detail",
-      opcoes: "options",
-      recomendacao: "recommendation",
-      quemDecide: "whoDecides",
-      bloqueia: { name: "blocks", fields: { escopo: "scope", ref: "ref", nota: "note" } },
-    },
+    fields: PENDENCY_FIELDS,
     example: {
       tipo: "decisao",
       titulo: "Qual separador usar?",
@@ -129,6 +132,41 @@ export const INPUT_FILES = {
     notes: [
       "tipo: decisao, pergunta ou dependencia (de terceiros).",
       "bloqueia.escopo: inicio, tarefa (com a chave em ref), publicacao, subida ou nada.",
+    ],
+  },
+  propostas: {
+    schema: proposalBatchSchema,
+    list: "propostas",
+    fields: {
+      propostas: {
+        name: "proposals",
+        fields: {
+          pendencia: "pendencyKey",
+          acao: "action",
+          motivo: "reason",
+          com: "into",
+          resposta: "answer",
+          mudancas: { name: "changes", fields: PENDENCY_FIELDS },
+        },
+      },
+    },
+    example: [
+      { pendencia: "P-1", acao: "manter", motivo: "A subida depende disto" },
+      {
+        pendencia: "P-2",
+        acao: "reescrever",
+        motivo: "A pergunta citava uma tela que saiu",
+        mudancas: { titulo: "Qual separador usar?", bloqueia: { escopo: "nada" } },
+      },
+      { pendencia: "P-3", acao: "juntar", com: "P-1", motivo: "É a mesma pergunta" },
+      { pendencia: "P-4", acao: "responder", resposta: "Vírgula", motivo: "Já decidido em D-2" },
+      { pendencia: "P-5", acao: "encerrar", motivo: "A parte que perguntava foi descartada" },
+    ],
+    notes: [
+      "acao: manter, reescrever (com mudancas), juntar (com a outra em com), responder (com resposta) ou encerrar.",
+      "Uma proposta por pendência aberta do épico, sempre com motivo. mudancas leva só os campos que mudam, com os nomes de flux pendencia criar.",
+      "juntar exige que as duas segurem a mesma coisa, ou que a que sai não segure nada.",
+      "Nada muda ao gravar: quem usa o painel aprova uma a uma, ou todas de uma vez.",
     ],
   },
   passos: {

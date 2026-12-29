@@ -270,6 +270,12 @@ Para cada uma: o conteúdo obrigatório. O texto final é escrito nesta etapa, n
 
 - Ler o épico. Se a mudança é decisão: `flux decisao registrar`. Se é trabalho: criar tarefa com critérios, ou editar tarefa em `todo`. Tarefa já entregue não é editada: cria-se outra. Se a fase não permite trabalho novo: em `conferir`, registrar como bug ou como pendência; em `publicar` e `subir`, dizer que a ação é minha, "Voltar para execução", na página do épico; em épico encerrado, "Reabrir".
 
+**`pedir`** (atalho `/flux:pedir`)
+
+- Sem chave: achar o épico no texto, registrar o pedido e pedir a ordem dele. Com a chave (`S-n`): o texto do pedido, as tarefas, onde ler o resto e o que a fase permite. Não altera código. Se virar trabalho, segue as regras de `mudar`.
+- Com pendência aberta: propor manter, reescrever, juntar, responder ou encerrar, com motivo e onde foi conferido. Na dúvida, manter.
+- Como terminar: `flux pedido responder S-n`, com as propostas, e um resumo na conversa. Não começa o trabalho da fase.
+
 ### 4. Modelos de documento
 
 Em `packages/server/modelos/<tipo>.md`, um por tipo, com os títulos obrigatórios da etapa 02 e uma linha de orientação por seção em comentário HTML (`<!-- ... -->`, que o validador ignora e a tela não mostra). O `plano-executivo` segue o formato de GMUD da etapa 02, e a `conferencia` tem a seção "Diferenças entre os documentos e o observado".

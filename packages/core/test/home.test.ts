@@ -20,6 +20,7 @@ import {
   pendency,
   pr,
   refused,
+  request,
   snapshot,
   task,
 } from "./support.ts";
@@ -41,7 +42,7 @@ const scene = (
   sessions: Session[] = [],
   newestFirst: EpicScene["newestFirst"] = [],
 ): EpicScene => ({
-  snapshot: { ...snapshot(), releases: [], ...patch, sessions },
+  snapshot: { ...snapshot(), requests: [], releases: [], ...patch, sessions },
   newestFirst,
 });
 
@@ -50,6 +51,18 @@ describe("início", () => {
     status: "doing",
     ownerSessionId: "A",
     criteria: [checked(1), criterion(2)],
+  });
+
+  test("pedido aberto espera o Claude, ou aparece com a conversa que o atende", () => {
+    const requests = [request({ sessionId: "A" }), request({ key: "S-2", status: "respondido" })];
+    const stopped = buildHome([scene({ requests })], [], NOW);
+    expect(stopped.idleRequests).toMatchObject([
+      { epic: { key: "EP-1" }, requests: [{ key: "S-1" }] },
+    ]);
+    const live = [session("A", { role: "livre" })];
+    const working = buildHome([scene({ requests }, live)], live, NOW);
+    expect(working.idleRequests).toEqual([]);
+    expect(working.activeSessions).toMatchObject([{ request: { key: "S-1" }, isWorking: true }]);
   });
 
   test("sessão com tarefa mostra a tarefa e quantos critérios marcou", () => {

@@ -72,6 +72,7 @@ export function loadSnapshot(ctx: Context, epic: Epic): NextActionSnapshot {
   return {
     epic,
     tasks,
+    requests: store.requests.ofEpic(companyId, key),
     pendencies: store.pendencies.ofEpic(companyId, key),
     documents: store.documents.ofEpic(companyId, key),
     pullRequests,

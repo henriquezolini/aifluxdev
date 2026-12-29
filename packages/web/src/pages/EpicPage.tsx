@@ -1,4 +1,5 @@
 import { type EpicDetail, type Phase, TRACK_LABELS, turnOf } from "@flux/core";
+import { MessageSquareText } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { useEpic, useEpicRepositories } from "../api/epics.ts";
@@ -20,9 +21,13 @@ import { Progress, taskLink } from "../epic/Progress.tsx";
 import { PullRequests } from "../epic/PullRequests.tsx";
 import { type Panel, panelFor } from "../epic/panel.ts";
 import { Repositories } from "../epic/Repositories.tsx";
+import { RequestDialog } from "../epic/RequestDialog.tsx";
+import { RequestReview } from "../epic/RequestReview.tsx";
+import { Requests } from "../epic/Requests.tsx";
 import { useEpicLinks } from "../epic/use-epic-links.ts";
 import { useCurrentCompany } from "../shell/CompanyScope.tsx";
 import { Page } from "../shell/Page.tsx";
+import { Button } from "../ui/Button.tsx";
 import { EmptyState, Skeleton } from "../ui/Placeholder.tsx";
 import { Tabs } from "../ui/Tabs.tsx";
 import { NotFoundPage } from "./NotFoundPage.tsx";
@@ -48,6 +53,7 @@ function Overview({ detail, onOpen }: { detail: EpicDetail; onOpen: (panel: Pane
     >
       <div className="min-w-0 space-y-6">
         <Deploy detail={detail} startsOpen={isOpen("deploy")} onOpen={onOpen} />
+        <Requests detail={detail} onOpen={onOpen} />
         <Pendencies pendencies={pendencies} onOpen={onOpen} />
         <PullRequests
           companyId={epic.companyId}
@@ -82,13 +88,28 @@ function OpenPanel({
   panel: Panel;
   onClose: () => void;
 }) {
-  const { epic, pendencies, choices, nextActions } = detail;
+  const { epic, pendencies, requests, choices, nextActions } = detail;
   if (panel.kind === "bugs") return <BugsDialog detail={detail} onClose={onClose} />;
   if (panel.kind === "pendencia") {
     const pendency = pendencies.find(({ key }) => key === panel.key);
     return (
       pendency && (
         <PendencyDialog companyId={epic.companyId} pendency={pendency} onClose={onClose} />
+      )
+    );
+  }
+  if (panel.kind === "pedir") return <RequestDialog epic={epic} onClose={onClose} />;
+  if (panel.kind === "pedido") {
+    const request = requests.find(({ key }) => key === panel.key);
+    return (
+      request && (
+        <RequestReview
+          key={request.answeredAt}
+          companyId={epic.companyId}
+          request={request}
+          pendencies={pendencies}
+          onClose={onClose}
+        />
       )
     );
   }
@@ -152,6 +173,13 @@ function EpicContent({ detail }: { detail: EpicDetail }) {
         title={`${epic.key} ${epic.title}`}
         crumbs={[{ label: name, to: `/${id}` }]}
         live
+        actions={
+          epic.closedAt === null && (
+            <Button icon={MessageSquareText} onClick={() => open({ kind: "pedir" })}>
+              Pedir ao Claude
+            </Button>
+          )
+        }
         pinned={tab !== "documentos"}
         details={
           <p className="flex flex-wrap gap-x-4 text-text-muted">

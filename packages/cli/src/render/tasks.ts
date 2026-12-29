@@ -1,12 +1,16 @@
 import {
   type BugCard,
   CRITICALITY_LABELS,
+  type EpicRequest,
   type Event,
   isQueued,
   PENDENCY_KIND_LABELS,
   PENDENCY_STATUS_LABELS,
   type Pendency,
+  PROPOSAL_ACTION_LABELS,
+  PROPOSAL_OUTCOME_LABELS,
   REPRODUCED_LABELS,
+  REQUEST_STATUS_LABELS,
   stateLabel,
   type Task,
   type TaskSummary,
@@ -116,6 +120,44 @@ export function taskPage(task: Task, events: readonly Event[]): string[] {
     "",
     "Últimos eventos:",
     ...events.map(eventLine),
+  ];
+}
+
+export function pendencyText(pendency: Pendency): string[] {
+  const { key, kind, title, detail, blocks, options, recommendation, whoDecides } = pendency;
+  return [
+    joined(key, PENDENCY_KIND_LABELS[kind], `segura: ${blocks.ref ?? blocks.scope}`),
+    `Pergunta: ${title}`,
+    ...(detail.trim() ? [`Detalhe: ${detail.trim()}`] : []),
+    ...(options.length > 0 ? [`Opções: ${options.join(" | ")}`] : []),
+    ...(recommendation ? [`Recomendação: ${recommendation}`] : []),
+    ...(whoDecides ? [`Quem decide: ${whoDecides}`] : []),
+    ...(blocks.note ? [`Sobre o que segura: ${blocks.note}`] : []),
+    "",
+  ];
+}
+
+export const requestLine = ({ key, status, text }: EpicRequest): string =>
+  joined(key, REQUEST_STATUS_LABELS[status], oneLine(text, 160));
+
+export function requestPage({ key, epicKey, status, ...request }: EpicRequest): string[] {
+  const { text, answer, proposals } = request;
+  return [
+    joined(key, epicKey, REQUEST_STATUS_LABELS[status]),
+    "",
+    text,
+    ...(answer ? ["", "Resposta:", answer] : []),
+    ...(proposals.length > 0 ? ["", "Propostas para as pendências:"] : []),
+    ...proposals.map(({ pendencyKey, action, into, answer: said, reason, outcome }) =>
+      joined(
+        pendencyKey,
+        PROPOSAL_ACTION_LABELS[action],
+        into,
+        said && oneLine(said, 200),
+        oneLine(reason, 300),
+        outcome && PROPOSAL_OUTCOME_LABELS[outcome],
+      ),
+    ),
   ];
 }
 
