@@ -93,7 +93,7 @@ Faça o que ele pede, e só isso. O trabalho da fase não é seu nesta conversa.
 
 1. Leia o que o pedido precisa: flux situacao EP-1, flux decisao listar EP-1 e flux historico EP-1.
    Os documentos: flux doc listar EP-1 e flux doc ler EP-1 tipo.
-   O épico tem 1 pendência aberta, com o texto inteiro em flux pendencia listar EP-1 --abertas.
+   Há 1 pendência aberta, com o texto inteiro em flux pendencia listar EP-1 --abertas.
    As tarefas:
 - T-1 · Aguardando conferência · Gerar o arquivo na api · api
 - T-2 · Aguardando conferência · Entrega 2 da exportação · api · depende de T-1

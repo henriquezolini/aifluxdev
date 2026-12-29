@@ -88,7 +88,7 @@ function OpenPanel({
   panel: Panel;
   onClose: () => void;
 }) {
-  const { epic, pendencies, requests, choices, nextActions } = detail;
+  const { epic, pendencies, tasks, requests, choices, nextActions } = detail;
   if (panel.kind === "bugs") return <BugsDialog detail={detail} onClose={onClose} />;
   if (panel.kind === "pendencia") {
     const pendency = pendencies.find(({ key }) => key === panel.key);
@@ -108,6 +108,7 @@ function OpenPanel({
           companyId={epic.companyId}
           request={request}
           pendencies={pendencies}
+          tasks={tasks}
           onClose={onClose}
         />
       )

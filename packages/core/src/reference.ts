@@ -57,7 +57,7 @@ export const COMMANDS = [
   {
     name: "bug listar",
     usage:
-      "flux bug listar [--situacao s] [--criticidade c] [--categoria c] [--repo r] [--comprovacao c] [--fila] [--espera] [--achado-em EP] [--busca texto] [--ordem coluna] [--limite n]",
+      "flux bug listar [--situacao s] [--criticidade c] [--categoria c] [--repo r] [--comprovacao c] [--fila] [--espera] [--achado-em EP] [--busca texto] [--ordem coluna] [--limite n | --tudo]",
     summary: "Lista os bugs globais, sem os que já estão em produção nem os descartados.",
     when: "Para ver os bugs que já existem na branch principal, com os filtros da tela.",
     example: "flux bug listar --situacao a_fazer --criticidade alta --repo api",
@@ -174,19 +174,20 @@ export const COMMANDS = [
   {
     name: "pedido criar",
     usage: 'flux pedido criar EP "texto"',
-    summary: "Registra um pedido livre sobre o épico.",
+    summary: "Registra um pedido livre sobre o épico, ou sobre os bugs globais (EP-0).",
     when: "Quando o pedido foi escrito na conversa, com /flux:pedir.",
     example: 'flux pedido criar EP-1 "Revise as pendências abertas"',
     audience: "claude",
   },
   {
     name: "pedido responder",
-    usage: 'flux pedido responder S "resposta" [--propostas propostas.json]',
-    summary: "Grava a resposta do pedido, com propostas para as pendências.",
+    usage:
+      'flux pedido responder S "resposta" [--propostas propostas.json] [--descartes descartes.json]',
+    summary: "Grava a resposta do pedido, com propostas para as pendências e os bugs globais.",
     when: "Ao terminar o que foi pedido.",
     example: "flux pedido responder S-1 --arquivo resposta.md --propostas propostas.json",
     audience: "claude",
-    files: ["propostas"],
+    files: ["propostas", "descartes"],
   },
   {
     name: "decisao registrar",
@@ -586,8 +587,8 @@ export const SHORTCUTS: readonly ReferenceItem[] = [
   },
   {
     name: "pedir",
-    usage: "/flux:pedir S-n | EP-n o que você quer",
-    summary: "Atende um pedido livre sobre o épico, sem sair do fluxo.",
+    usage: "/flux:pedir S-n | EP-n o que você quer | bugs o que você quer",
+    summary: "Atende um pedido livre sobre um épico ou os bugs globais, sem sair do fluxo.",
     when: "Para uma revisão, uma dúvida ou qualquer pedido que não é de uma fase.",
     example: "/flux:pedir EP-1 revise as pendências abertas",
     audience: "voce",

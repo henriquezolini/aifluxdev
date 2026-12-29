@@ -246,6 +246,7 @@ test("migrações: banco do zero, segunda partida não reaplica, e os dados fica
       { name: "006-oraculo.sql" },
       { name: "007-agente.sql" },
       { name: "008-pedidos.sql" },
+      { name: "009-descartes.sql" },
     ]);
     expect(antes.modo).toMatchObject({ journal_mode: "wal" });
     const segundo = await iniciarServidorDeTeste({ home });
@@ -322,7 +323,7 @@ test("backup: um por dia, com os dados, e só os 14 últimos ficam", async () =>
     expect(nomes).toContain("antes-da-migracao-009.db");
     expect(nomes[1]).toBe("flux-2026-01-03.db");
     const copia = new DatabaseSync(caminho);
-    expect(copia.prepare("SELECT count(*) AS n FROM schema_migrations").get()).toEqual({ n: 8 });
+    expect(copia.prepare("SELECT count(*) AS n FROM schema_migrations").get()).toEqual({ n: 9 });
     copia.close();
   } finally {
     db.close();

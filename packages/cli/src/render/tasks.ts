@@ -141,7 +141,7 @@ export const requestLine = ({ key, status, text }: EpicRequest): string =>
   joined(key, REQUEST_STATUS_LABELS[status], oneLine(text, 160));
 
 export function requestPage({ key, epicKey, status, ...request }: EpicRequest): string[] {
-  const { text, answer, proposals } = request;
+  const { text, answer, proposals, discards } = request;
   return [
     joined(key, epicKey, REQUEST_STATUS_LABELS[status]),
     "",
@@ -154,6 +154,15 @@ export function requestPage({ key, epicKey, status, ...request }: EpicRequest): 
         PROPOSAL_ACTION_LABELS[action],
         into,
         said && oneLine(said, 200),
+        oneLine(reason, 300),
+        outcome && PROPOSAL_OUTCOME_LABELS[outcome],
+      ),
+    ),
+    ...(discards.length > 0 ? ["", "Descartes propostos:"] : []),
+    ...discards.map(({ bugKey, title, reason, outcome }) =>
+      joined(
+        bugKey,
+        oneLine(title, 120),
         oneLine(reason, 300),
         outcome && PROPOSAL_OUTCOME_LABELS[outcome],
       ),

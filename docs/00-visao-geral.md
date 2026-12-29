@@ -40,7 +40,7 @@ Claude Code ── atalho /flux:seguir ──> CLI flux ──> API (regras) ─
 | Bug | Tarefa de tipo bug. É **do épico** (nasceu nele) ou **global** | `B-45` |
 | Critério | Condição verificável de uma tarefa, marcada com evidência | `T-101 #2` |
 | Pendência | Algo que depende de você ou de terceiros: decisão, dependência externa ou pergunta | `P-7` |
-| Pedido | Um texto livre seu sobre um épico, atendido fora do trabalho da fase, com a resposta guardada | `S-1` |
+| Pedido | Um texto livre seu sobre um épico ou sobre Bugs globais, atendido fora do trabalho da fase, com a resposta guardada | `S-1` |
 | Decisão | Registro datado do que foi decidido | `D-3` |
 | Documento | Conteúdo produzido: tipo fixo, ligado ao épico, à fase e, se couber, à tarefa | `EP-12/plano` |
 | PR | Pull request de um repositório do épico ou de um bug | — |
@@ -99,7 +99,7 @@ Estas regras ficam no código (`packages/core`), com teste. Não dependem de pro
 4c. PR só é registrado com título, link, repositório, branch já registrada em alguma tarefa do épico (ou bug do lote) e a descrição. A descrição tem de ter as seções do padrão de PR da empresa e não pode conter termo proibido (coautoria, assinatura de ferramenta, link de sessão e, se a empresa pedir, menção ao painel). A recusa lista o que falta.
 5. `bloquear` exige o motivo. Se o bloqueio depende de você, exige a pendência ligada.
 6. `conferir` exige que a sessão **não** seja a que entregou a tarefa nem qualquer sessão que trabalhou nela ou lançou o agente que trabalhou. Aprovar exige evidência; reprovar exige motivo e, se houver defeito, o bug registrado.
-7. Sessão nunca leva tarefa a `done` nem a `discarded`. Sessão nunca resolve nem edita pendência: na resposta de um pedido ela propõe, e só você aplica, uma a uma ou em lote. Proposta de pendência que mudou depois da resposta não é aplicada.
+7. Sessão nunca leva tarefa a `done` nem a `discarded`. Sessão nunca resolve nem edita pendência: na resposta de um pedido ela propõe, e só você aplica, uma a uma ou em lote. Em pedido sobre Bugs globais ela propõe descartes, do mesmo jeito. Proposta de pendência ou bug que mudou depois da resposta não é aplicada.
 8. Repetir o status atual é aceito e não faz nada.
 
 **Bugs**

@@ -1,6 +1,6 @@
 import type { EpicDetail, EpicRequest, HomeReport } from "@flux/core";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { type Cena, criarEpico, montarCena } from "./apoio.ts";
+import { bug, type Cena, criarEpico, montarCena } from "./apoio.ts";
 
 let cena: Cena;
 beforeEach(async () => {
@@ -100,7 +100,6 @@ test("retirar, repetir e pedir onde não cabe", async () => {
   expect(await voce.criar("/pedidos/S-1/retirar")).toMatchObject({ changed: false });
   await a.recusado("pedido_encerrado", "POST", "/pedidos/S-1/responder", { answer: "x" });
   await voce.recusado("texto_obrigatorio", "POST", "/epicos/EP-1/pedidos", { text: " " });
-  await voce.recusado("pedido_sem_epico", "POST", "/epicos/EP-0/pedidos", { text: "x" });
   await a.recusado(
     "nao_encontrado",
     "GET",
@@ -110,4 +109,38 @@ test("retirar, repetir e pedir onde não cabe", async () => {
   );
   const { text } = await a.ler<{ text: string }>("/empresas/exemplo/ordem?nome=pedir&pedido=S-1");
   expect(text).toContain("este pedido já está retirado");
+});
+
+test("bugs globais: do pedido ao descarte em lote", async () => {
+  const { a, voce } = cena;
+  for (const titulo of ["Um", "Dois", "Três"]) {
+    await a.criar("/epicos/EP-0/bugs", bug(titulo, { happensOnMain: true }));
+  }
+  await voce.criar("/epicos/EP-0/pedidos", { text: "Descarte os bugs da v1" });
+  const { text } = await a.ler<{ text: string }>("/empresas/exemplo/ordem?nome=pedir&pedido=S-1");
+  expect(text).toContain("O pedido S-1, sobre Bugs globais");
+  expect(text).toContain("São 3 bugs abertos");
+  expect(text).not.toContain("As tarefas:");
+
+  const discards = ["B-1", "B-2", "B-3"].map((bugKey) => ({ bugKey, reason: "Só na v1" }));
+  await a.criar("/pedidos/S-1/responder", { answer: "Três são da v1", discards });
+  const bugs = async () => (await voce.ler<EpicDetail>("/epicos/EP-0")).tasks;
+  expect((await bugs()).map(({ status }) => status)).toEqual(["todo", "todo", "todo"]);
+  expect((await inicio()).yours).toContainEqual(
+    expect.objectContaining({
+      epic: expect.objectContaining({ key: "EP-0" }),
+      actions: [expect.objectContaining({ code: "ler_pedido" })],
+    }),
+  );
+
+  await voce.criar("/tarefas/B-2/fila", { queued: true });
+  const { answeredAt } = await voce.ler<EpicRequest>("/pedidos/S-1");
+  const accepted = ["B-1", "B-2"];
+  await a.recusado("so_voce", "POST", "/pedidos/S-1/concluir", { accepted, answeredAt }, 403);
+  await voce.criar("/pedidos/S-1/concluir", { accepted, answeredAt });
+  expect((await bugs()).map(({ status }) => status)).toEqual(["discarded", "todo", "todo"]);
+  const { discards: fim } = await voce.ler<EpicRequest>("/pedidos/S-1");
+  expect(fim.map(({ outcome }) => outcome)).toEqual(["aplicada", "desatualizada", "recusada"]);
+  await voce.criar("/tarefas/B-1/restaurar");
+  expect((await bugs())[0]?.status).toBe("todo");
 });

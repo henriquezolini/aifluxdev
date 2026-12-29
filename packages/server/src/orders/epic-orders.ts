@@ -5,10 +5,12 @@ import {
   type Epic,
   type EpicRequest,
   isBlocking,
+  isClosedTask,
   keysWithAgents,
   type NextActionSnapshot,
   PR_STATE_LABELS,
   type RepoUsage,
+  requestPlace,
   reviewRequests,
   stepsOfKind,
   suggestedBranch,
@@ -360,10 +362,17 @@ export function phaseValues(scene: OrderScene, action: Action): Values {
 const WORKABLE: readonly Epic["phase"][] = ["planejar", "revisar", "executar"];
 
 export function requestValues(scene: OrderScene, request: EpicRequest | null): Values {
-  const { pendencies } = scene.snapshot;
+  const { epic, pendencies, tasks } = scene.snapshot;
   const open = pendencies.filter(({ status }) => status === "aberta").length;
+  const isAboutBugs = request !== null && epic.kind === "global";
+  const bugs = tasks.filter((task) => !isClosedTask(task)).length;
   return {
-    ...changeValues(scene, request ? scene.snapshot.epic : null),
+    ...changeValues(scene, request && !isAboutBugs ? epic : null),
+    epico: request && epic.key,
+    lugar: request && requestPlace(epic.key),
+    sobreEpico: !isAboutBugs,
+    sobreBugs: isAboutBugs,
+    bugsAbertos: plural(bugs, "bug aberto", "bugs abertos"),
     semPedido: request === null,
     pedido: request?.key,
     texto: request?.text,

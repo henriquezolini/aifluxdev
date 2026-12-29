@@ -292,6 +292,36 @@ test("pedido: criar, seguir a ordem, propor e reler", async () => {
   await a.recusado("pedido", "responder", "S-1", "De novo");
 });
 
+test("pedido sobre bugs globais: a lista inteira e os descartes", async () => {
+  const { a, voce, gravar } = cena;
+  await criarEpico(await noServidor());
+  for (let n = 1; n <= 20; n++) {
+    const arquivo = await gravar("bug.json", {
+      titulo: `Defeito ${n}`,
+      criticidade: "baixa",
+      categoria: "bug",
+      aconteceNaPrincipal: true,
+      vistoSoNoCodigo: false,
+      criterios: [{ texto: "Some", comoVerificar: "Abrir a tela" }],
+    });
+    await a.ok("bug", "criar", "EP-0", "--arquivo", arquivo, "--novo");
+  }
+  expect((await a.ok("bug", "listar")).texto).not.toContain("Defeito 20");
+  const inteira = (await a.ok("bug", "listar", "--tudo")).texto;
+  for (const n of [1, 12, 20]) expect(inteira).toContain(`Defeito ${n}`);
+  await a.errado("bug", "listar", "--tudo", "--limite", "5");
+
+  await a.ok("pedido", "criar", "EP-0", "Descarte os da v1");
+  const descartes = await gravar("descartes.json", [{ bug: "B-2", motivo: "Só na v1" }]);
+  const feito = await a.ok("pedido", "responder", "S-1", "Um é da v1", "--descartes", descartes);
+  expect(feito.texto).toContain("1 descarte proposto");
+  expect(feito.proximo).toContain("na tela, em Bugs globais");
+  const { answeredAt } = await voce.ler<{ answeredAt: string }>("/pedidos/S-1");
+  await voce.criar("/pedidos/S-1/concluir", { accepted: ["B-2"], answeredAt });
+  const visto = (await a.ok("pedido", "ver", "S-1")).texto;
+  expect(visto).toContain("B-2 · Defeito 2 · Só na v1 · Aplicada");
+});
+
 test("arquivo novo: caminho na pasta de entrada da conversa, sem sair dela", async () => {
   const { a, servidor } = cena;
   await criarEpico(await noServidor());

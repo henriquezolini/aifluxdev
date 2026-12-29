@@ -13,6 +13,7 @@ const REQUEST = {
   answer: "answer",
   answeredAt: "answered_at",
   proposals: "proposals",
+  discards: "discards",
   closedAt: "closed_at",
 };
 const SELECT = `SELECT ${selectList(REQUEST, "requests")} FROM requests`;
@@ -21,7 +22,7 @@ const UPDATE = `UPDATE requests SET ${assignments(REQUEST, ["companyId", "key"])
   WHERE company_id = :companyId AND key = :key`;
 
 const read = (row: Row): EpicRequest =>
-  epicRequestSchema.parse(decode(row, { json: ["proposals"] }));
+  epicRequestSchema.parse(decode(row, { json: ["proposals", "discards"] }));
 
 export function requestRepo(db: Database) {
   return {

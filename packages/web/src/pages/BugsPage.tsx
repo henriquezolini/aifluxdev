@@ -6,6 +6,7 @@ import {
   isEndedBug,
   SITUATIONS,
 } from "@flux/core";
+import { MessageSquareText } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useBugSummary, useBugs, useReleases } from "../api/bugs.ts";
@@ -22,6 +23,9 @@ import { Overview } from "../bugs/Overview.tsx";
 import { PublishView } from "../bugs/PublishView.tsx";
 import { useBugLinks } from "../bugs/use-bug-links.ts";
 import { TextLinksProvider } from "../documents/FormattedText.tsx";
+import { RequestDialog } from "../epic/RequestDialog.tsx";
+import { RequestReview } from "../epic/RequestReview.tsx";
+import { Requests } from "../epic/Requests.tsx";
 import { cx } from "../lib/class-names.ts";
 import { useCurrentCompany } from "../shell/CompanyScope.tsx";
 import { CARD, Page } from "../shell/Page.tsx";
@@ -80,6 +84,38 @@ function useSelection(bugs: readonly BugCard[]) {
   const selectAll = (isSelected: boolean) =>
     setChosen(new Set(isSelected ? bugs.map(({ key }) => key) : []));
   return { selected, keys, select, selectAll };
+}
+
+function BugRequests({ detail }: { detail: EpicDetail }) {
+  const { epic, requests, pendencies, tasks } = detail;
+  const [params, setParams] = useSearchParams();
+  const read = (key: string | null) =>
+    setParams(
+      (current) => {
+        if (key) current.set("pedido", key);
+        else current.delete("pedido");
+        return current;
+      },
+      { replace: true, preventScrollReset: true },
+    );
+  const request = requests.find(
+    ({ key, answer }) => key === params.get("pedido") && answer !== null,
+  );
+  return (
+    <>
+      <Requests detail={detail} onOpen={(panel) => panel.kind === "pedido" && read(panel.key)} />
+      {request && (
+        <RequestReview
+          key={`${request.key} ${request.answeredAt}`}
+          companyId={epic.companyId}
+          request={request}
+          pendencies={pendencies}
+          tasks={tasks}
+          onClose={() => read(null)}
+        />
+      )}
+    </>
+  );
 }
 
 function Bugs({ detail, params }: { detail: EpicDetail; params: BugParams }) {
@@ -190,6 +226,7 @@ function Bugs({ detail, params }: { detail: EpicDetail; params: BugParams }) {
         {summary && <Overview summary={summary} params={params} />}
         <BugsStrip detail={detail} releases={releases} hasPrimary={!isPublishing} />
       </div>
+      <BugRequests detail={detail} />
       {isPublishing ? (
         <PublishView detail={detail} releases={releases} onOpen={open} />
       ) : (
@@ -224,17 +261,28 @@ export function BugsPage() {
   const { data: detail, error } = useEpic(id, GLOBAL_EPIC_KEY);
   const params = useBugParams();
   const [kept] = useSearchParams();
+  const [isAsking, setAsking] = useState(false);
   const links = useBugLinks(id, detail, { kept });
   return (
     <Page
       title="Bugs globais"
       crumbs={[{ label: name, to: `/${id}` }]}
       live
-      actions={<ViewSwitch params={params} />}
+      actions={
+        <>
+          <ViewSwitch params={params} />
+          {detail && (
+            <Button icon={MessageSquareText} onClick={() => setAsking(true)}>
+              Pedir ao Claude
+            </Button>
+          )}
+        </>
+      }
     >
       {detail ? (
         <TextLinksProvider links={links}>
           <Bugs detail={detail} params={params} />
+          {isAsking && <RequestDialog epic={detail.epic} onClose={() => setAsking(false)} />}
         </TextLinksProvider>
       ) : error ? (
         <EmptyState title={error.message}>

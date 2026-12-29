@@ -63,7 +63,10 @@ export function BugsStrip({
           {yours.map((action, index) => {
             const { to, label } = bugActionLink(epic.companyId, action);
             return (
-              <Line key={`${action.code} ${action.releaseKey}`} action={action}>
+              <Line
+                key={`${action.code} ${action.releaseKey} ${action.target?.ref}`}
+                action={action}
+              >
                 <ButtonLink
                   to={to}
                   size="sm"

@@ -80,7 +80,7 @@ Abra o Claude Code na pasta da empresa, em uma conversa nova, e digite um atalho
 | `/flux:bug`         | Reproduz e registra um defeito, sem corrigir      |
 | `/flux:bugs`        | Corrige, confere, publica ou sobe os bugs globais |
 | `/flux:mudar EP-1`  | Registra uma mudança pedida no meio do épico      |
-| `/flux:pedir EP-1`  | Atende um pedido livre sobre o épico              |
+| `/flux:pedir EP-1`  | Atende um pedido livre sobre o épico ou os bugs   |
 
 O caminho comum:
 

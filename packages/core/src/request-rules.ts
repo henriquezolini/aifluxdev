@@ -1,9 +1,11 @@
 import type { z } from "zod";
 import { changedFields, newEvent, previousFields } from "./changes.ts";
 import type { concludeRequestSchema, requestAnswerSchema } from "./commands.ts";
+import { GLOBAL_EPIC_KEY } from "./global-epic.ts";
 import type { Actor } from "./model/actor.ts";
 import type { Epic } from "./model/epic.ts";
 import type {
+  DiscardProposal,
   EpicRequest,
   PendencyChanges,
   Proposal,
@@ -16,6 +18,8 @@ import type { Task } from "./model/task.ts";
 import { requireOperator } from "./operations.ts";
 import { resolvePendency } from "./pendency-rules.ts";
 import { ok, type Result, refuse } from "./result.ts";
+import { stateLabel } from "./situation.ts";
+import { discard } from "./task-machine.ts";
 
 export type RequestAnswer = z.infer<typeof requestAnswerSchema>;
 export type RequestConclusion = z.infer<typeof concludeRequestSchema>;
@@ -23,8 +27,13 @@ export type RequestChange = { request: EpicRequest; events: NewEvent[] };
 export type RequestConcluded = RequestChange & {
   pendencies: Pendency[];
   answered: Pendency[];
+  tasks: Task[];
 };
 type ProposalInput = RequestAnswer["proposals"][number];
+type DiscardInput = RequestAnswer["discards"][number];
+
+export const requestPlace = (epicKey: string): string =>
+  epicKey === GLOBAL_EPIC_KEY ? "Bugs globais" : epicKey;
 
 const excerpt = (text: string): string => {
   const line = text.replace(/\s+/g, " ").trim();
@@ -39,13 +48,6 @@ export function createRequest(
 ): Result<RequestChange> {
   const allowed = requireOperator("createRequest", actor, epic.key);
   if (!allowed.ok) return allowed;
-  if (epic.kind === "global") {
-    return refuse(
-      "pedido_sem_epico",
-      "Pedido é sobre um épico, e Bugs globais não é um.",
-      "para bugs globais, digite /flux:bugs; para um épico, veja a chave: flux situacao",
-    );
-  }
   if (epic.closedAt !== null) {
     return refuse(
       "epico_encerrado",
@@ -71,6 +73,7 @@ export function createRequest(
     answer: null,
     answeredAt: null,
     proposals: [],
+    discards: [],
     closedAt: null,
   };
   const event = {
@@ -151,6 +154,36 @@ function checkProposals(
   return null;
 }
 
+const DISCARDABLE: readonly Task["status"][] = ["todo", "blocked"];
+
+const canProposeDiscard = ({ status }: Pick<Task, "status">): boolean =>
+  DISCARDABLE.includes(status);
+
+function checkDiscards(
+  { request: { epicKey }, tasks }: AnswerState,
+  inputs: readonly DiscardInput[],
+): string | null {
+  if (inputs.length > 0 && epicKey !== GLOBAL_EPIC_KEY) {
+    return `descarte só vale em pedido sobre Bugs globais, e este é sobre ${epicKey}.`;
+  }
+  const proposed = new Set<string>();
+  for (const { bugKey } of inputs) {
+    const bug = tasks.find(({ key }) => key === bugKey);
+    if (!bug) return `${bugKey} não é um bug global.`;
+    if (!canProposeDiscard(bug)) {
+      return `${bugKey} está em "${stateLabel(bug)}". Só dá para propor o descarte de bug a fazer ou bloqueado.`;
+    }
+    if (proposed.has(bugKey)) return `${bugKey} aparece em mais de um descarte.`;
+    proposed.add(bugKey);
+  }
+  return null;
+}
+
+const toDiscard = ({ bugKey, reason }: DiscardInput, tasks: readonly Task[]): DiscardProposal[] => {
+  const bug = tasks.find(({ key }) => key === bugKey);
+  return bug ? [{ bugKey, reason, title: bug.title, version: bug.version, outcome: null }] : [];
+};
+
 const toProposal = (input: ProposalInput, pendencies: Pendency[]): Proposal[] => {
   const before = pendencies.find(({ key }) => key === input.pendencyKey);
   if (!before) return [];
@@ -164,7 +197,7 @@ export function answerRequest(
   actor: Actor,
   now: Timestamp,
 ): Result<RequestChange> {
-  const { request, pendencies } = state;
+  const { request, pendencies, tasks } = state;
   const { key, epicKey, status } = request;
   const allowed = requireOperator("answerRequest", actor, epicKey);
   if (!allowed.ok) return allowed;
@@ -191,6 +224,14 @@ export function answerRequest(
       `corrija o arquivo de propostas e repita. As pendências de agora: flux pendencia listar ${epicKey} --abertas`,
     );
   }
+  const wrong = checkDiscards(state, command.discards);
+  if (wrong) {
+    return refuse(
+      "proposta_invalida",
+      wrong,
+      "corrija o arquivo de descartes e repita. Os bugs de agora: flux bug listar --tudo",
+    );
+  }
   const answered: EpicRequest = {
     ...request,
     status: "respondido",
@@ -198,12 +239,13 @@ export function answerRequest(
     answer,
     answeredAt: now,
     proposals: command.proposals.flatMap((input) => toProposal(input, pendencies)),
+    discards: command.discards.flatMap((input) => toDiscard(input, tasks)),
   };
   const event = {
     type: "pedido_respondido",
     summary: `${key} respondido: ${excerpt(answer)}`,
     epicKey,
-    after: { key, answer, proposals: answered.proposals.length },
+    after: { key, answer, proposals: answered.proposals.length + answered.discards.length },
   };
   return ok({ request: answered, events: [newEvent(event, actor, now)] });
 }
@@ -212,6 +254,11 @@ export const isApproval = ({ action }: Pick<Proposal, "action">): boolean => act
 
 export const isStale = ({ before }: Proposal, current: Pendency | undefined): boolean =>
   JSON.stringify(before) !== JSON.stringify(current);
+
+export const isStaleDiscard = (
+  { version }: DiscardProposal,
+  current: Pick<Task, "version" | "status"> | undefined,
+): boolean => current === undefined || current.version !== version || !canProposeDiscard(current);
 
 function applyProposal(
   proposal: Proposal,
@@ -247,30 +294,33 @@ function applyProposal(
 }
 
 export function concludeRequest(
-  { request, pendencies }: { request: EpicRequest; pendencies: Pendency[] },
+  { request, pendencies, tasks }: AnswerState,
   { accepted, answeredAt }: RequestConclusion,
   actor: Actor,
   now: Timestamp,
 ): Result<RequestConcluded> {
-  const { key, epicKey, status, proposals } = request;
+  const { key, epicKey, status, proposals, discards } = request;
   const allowed = requireOperator("concludeRequest", actor, epicKey);
   if (!allowed.ok) return allowed;
-  if (status === "concluido") return ok({ request, events: [], pendencies: [], answered: [] });
+  if (status === "concluido")
+    return ok({ request, events: [], pendencies: [], answered: [], tasks: [] });
   if (status !== "respondido") {
     return refuse(
       "pedido_sem_resposta",
       `${key} não tem uma resposta para concluir.`,
-      `veja o pedido na tela, em ${epicKey}.`,
+      `veja o pedido na tela, em ${requestPlace(epicKey)}.`,
     );
   }
-  const unknown = accepted.find(
-    (wanted) => !proposals.some((item) => item.pendencyKey === wanted && isApproval(item)),
-  );
+  const choices = [
+    ...proposals.filter(isApproval).map(({ pendencyKey }) => pendencyKey),
+    ...discards.map(({ bugKey }) => bugKey),
+  ];
+  const unknown = accepted.find((wanted) => !choices.includes(wanted));
   if (answeredAt !== request.answeredAt || unknown) {
     return refuse(
       "mudou",
       `A resposta de ${key} mudou depois que você a abriu.`,
-      `leia a resposta de agora na tela, em ${epicKey}, e aprove de novo.`,
+      `leia a resposta de agora na tela, em ${requestPlace(epicKey)}, e aprove de novo.`,
     );
   }
   const board = new Map(pendencies.map((pendency) => [pendency.key, pendency]));
@@ -291,6 +341,17 @@ export function concludeRequest(
     if (proposal.action === "responder") answered.push(applied.pendency);
     return [applied.pendency];
   });
+  const discarded = discards.flatMap((proposal) => {
+    const { bugKey, reason } = proposal;
+    if (!accepted.includes(bugKey)) return [];
+    const bug = tasks.find((item) => item.key === bugKey);
+    const applied =
+      bug && !isStaleDiscard(proposal, bug) ? discard({ task: bug }, { reason }, actor, now) : null;
+    outcomes.set(bugKey, applied?.ok ? "aplicada" : "desatualizada");
+    if (!applied?.ok) return [];
+    events.push(...applied.value.events);
+    return [applied.value.task];
+  });
   const concluded: EpicRequest = {
     ...request,
     status: "concluido",
@@ -299,14 +360,18 @@ export function concludeRequest(
       ...item,
       outcome: isApproval(item) ? (outcomes.get(item.pendencyKey) ?? "recusada") : "aplicada",
     })),
+    discards: discards.map((item) => ({
+      ...item,
+      outcome: outcomes.get(item.bugKey) ?? "recusada",
+    })),
   };
-  const total = proposals.filter(isApproval).length;
+  const total = choices.length;
   const event = {
     type: "pedido_concluido",
     summary:
       total === 0
         ? `${key} concluído`
-        : `${key} concluído: ${changed.length} de ${total} propostas aplicadas`,
+        : `${key} concluído: ${changed.length + discarded.length} de ${total} propostas aplicadas`,
     epicKey,
     after: { key, accepted },
   };
@@ -314,6 +379,7 @@ export function concludeRequest(
     request: concluded,
     pendencies: changed,
     answered,
+    tasks: discarded,
     events: [...events, newEvent(event, actor, now)],
   });
 }
@@ -331,7 +397,7 @@ export function withdrawRequest(
     return refuse(
       "pedido_respondido",
       `${key} já foi respondido.`,
-      `leia a resposta na tela, em ${epicKey}, e conclua o pedido.`,
+      `leia a resposta na tela, em ${requestPlace(epicKey)}, e conclua o pedido.`,
     );
   }
   const event = { type: "pedido_retirado", summary: `${key} retirado`, epicKey, after: { key } };

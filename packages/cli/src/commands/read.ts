@@ -183,17 +183,27 @@ async function workOrder(flux: Flux, input: Input): Promise<Answer> {
 async function bugList(flux: Flux, input: Input): Promise<Answer> {
   const named = ["situacao", "criticidade", "categoria", "comprovacao", "repo"];
   const path = `/empresas/${await flux.api.companyId()}/bugs`;
+  const isWhole = input.has("tudo");
+  if (isWhole && input.find("limite")) {
+    throw misuse("--tudo e --limite não andam juntos.", "bug listar");
+  }
   const { data, next } = await flux.api.read<BugPage>(path, {
     ...Object.fromEntries([...named, "ordem", "limite"].map((name) => [name, input.find(name)])),
+    ...(isWhole ? { limite: String(MAX_BUGS_PER_PAGE) } : {}),
     fila: input.has("fila") ? "1" : undefined,
     espera: input.has("espera") ? "1" : undefined,
     achadoEm: input.find("achado-em"),
     q: input.find("busca"),
   });
   const { bugs, total } = data;
-  const count = `Mostrando ${bugs.length} de ${total}. Use os filtros, ou --limite até ${MAX_BUGS_PER_PAGE}.`;
+  const count = `Mostrando ${bugs.length} de ${total}. Use os filtros, ou --tudo, até ${MAX_BUGS_PER_PAGE}.`;
   const lines = [...bugs.map(bugLine), ...(total > bugs.length ? [count] : [])];
-  return { data, next, lines: lines.length > 0 ? lines : ["Nenhum bug com este filtro."] };
+  return {
+    data,
+    next,
+    lines: lines.length > 0 ? lines : ["Nenhum bug com este filtro."],
+    ...(isWhole ? { anyLength: true } : {}),
+  };
 }
 
 export const readCommands: readonly Command[] = [
@@ -266,6 +276,7 @@ export const readCommands: readonly Command[] = [
         `${BUG_SORTS.join(", ")}, com "-" na frente para inverter`,
       ),
       limite: matching(/^[1-9]\d{0,2}$/, "um número de 1 a 500"),
+      tudo: flag,
     },
     run: bugList,
   },

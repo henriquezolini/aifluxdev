@@ -1,13 +1,16 @@
 import {
+  CRITICALITIES,
   type EpicRequest,
   isApproval,
   isStale,
+  isStaleDiscard,
   PENDENCY_KIND_LABELS,
   type Pendency,
   type PendencyChanges,
   PROPOSAL_OUTCOME_LABELS,
   type Proposal,
   type ProposalAction,
+  type TaskSummary,
 } from "@flux/core";
 import { type ReactNode, useId, useState } from "react";
 import { useCommand } from "../api/epics.ts";
@@ -17,6 +20,7 @@ import { Button } from "../ui/Button.tsx";
 import { Key } from "../ui/Key.tsx";
 import { Dialog, FullDialog } from "../ui/Overlay.tsx";
 import { showToast } from "../ui/toast-store.ts";
+import { DiscardRow } from "./DiscardRow.tsx";
 import { FormError } from "./FormError.tsx";
 import { holdsText } from "./PendencyDialog.tsx";
 
@@ -165,32 +169,76 @@ function ProposalRow({
   );
 }
 
+function Group({
+  title,
+  count,
+  isAnyOn,
+  onToggle,
+  children,
+}: {
+  title: string;
+  count: number;
+  isAnyOn: boolean;
+  onToggle: (() => void) | null;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-label={title} className="rounded-md border border-border-strong">
+      <div className="flex min-h-11 items-center gap-4 rounded-t-md bg-surface px-4 py-1.5">
+        <h3 className="grow font-semibold">
+          {title} <span className="font-normal text-text-muted tabular-nums">{count}</span>
+        </h3>
+        {onToggle && (
+          <Button variant="quiet" size="sm" onClick={onToggle}>
+            {isAnyOn ? "Desmarcar todas" : "Marcar todas"}
+          </Button>
+        )}
+      </div>
+      <ul className="divide-y divide-border border-t border-border">{children}</ul>
+    </section>
+  );
+}
+
 export function RequestReview({
   companyId,
   request,
   pendencies,
+  tasks,
   onClose,
 }: {
   companyId: string;
   request: EpicRequest;
   pendencies: readonly Pendency[];
+  tasks: readonly TaskSummary[];
   onClose: () => void;
 }) {
-  const { key, text, answer, answeredAt, proposals, status } = request;
+  const { key, text, answer, answeredAt, proposals, discards, status } = request;
   const [refusedKeys, setRefused] = useState<ReadonlySet<string>>(new Set());
   const command = useCommand(companyId, { silent: true });
   const isPending = status === "respondido";
-  const choices = proposals.filter(
-    (proposal) =>
-      isApproval(proposal) &&
-      !isStale(
-        proposal,
-        pendencies.find((item) => item.key === proposal.pendencyKey),
-      ),
-  );
-  const accepted = choices
-    .map(({ pendencyKey }) => pendencyKey)
-    .filter((item) => !refusedKeys.has(item));
+  const bugs = new Map(tasks.map((task) => [task.key, task]));
+  const levelOf = (key: string) => {
+    const bug = bugs.get(key);
+    return bug ? CRITICALITIES.indexOf(bug.criticality) : CRITICALITIES.length;
+  };
+  const worstFirst = [...discards].sort((a, b) => levelOf(a.bugKey) - levelOf(b.bugKey));
+  const choices = [
+    ...proposals
+      .filter(
+        (proposal) =>
+          isApproval(proposal) &&
+          !isStale(
+            proposal,
+            pendencies.find((item) => item.key === proposal.pendencyKey),
+          ),
+      )
+      .map(({ pendencyKey }) => pendencyKey),
+    ...discards
+      .filter((proposal) => !isStaleDiscard(proposal, bugs.get(proposal.bugKey)))
+      .map(({ bugKey }) => bugKey),
+  ];
+  const accepted = choices.filter((item) => !refusedKeys.has(item));
+  const isAnyDiscardOn = discards.some(({ bugKey }) => accepted.includes(bugKey));
 
   const toggle = (keys: readonly string[], isAccepted: boolean) =>
     setRefused((current) => {
@@ -213,7 +261,7 @@ export function RequestReview({
         ? "Concluir sem aprovar"
         : "Concluir pedido";
 
-  const Shell = proposals.length > 0 ? FullDialog : Dialog;
+  const Shell = proposals.length + discards.length > 0 ? FullDialog : Dialog;
   return (
     <Shell
       title={`Resposta de ${key}`}
@@ -253,38 +301,58 @@ export function RequestReview({
           const keys = items.map(({ pendencyKey }) => pendencyKey);
           const isAnyOn = keys.some((item) => accepted.includes(item));
           return (
-            <section
+            <Group
               key={action}
-              aria-label={title}
-              className="rounded-md border border-border-strong"
+              title={title}
+              count={items.length}
+              isAnyOn={isAnyOn}
+              onToggle={
+                isPending && action !== "manter" && items.length > 1
+                  ? () => toggle(keys, !isAnyOn)
+                  : null
+              }
             >
-              <div className="flex min-h-11 items-center gap-4 rounded-t-md bg-surface px-4 py-1.5">
-                <h3 className="grow font-semibold">
-                  {title}{" "}
-                  <span className="font-normal text-text-muted tabular-nums">{items.length}</span>
-                </h3>
-                {isPending && action !== "manter" && items.length > 1 && (
-                  <Button variant="quiet" size="sm" onClick={() => toggle(keys, !isAnyOn)}>
-                    {isAnyOn ? "Desmarcar todas" : "Marcar todas"}
-                  </Button>
-                )}
-              </div>
-              <ul className="divide-y divide-border border-t border-border">
-                {items.map((proposal) => (
-                  <ProposalRow
-                    key={proposal.pendencyKey}
-                    proposal={proposal}
-                    pendencies={pendencies}
-                    isChecked={!refusedKeys.has(proposal.pendencyKey)}
-                    onToggle={() =>
-                      toggle([proposal.pendencyKey], refusedKeys.has(proposal.pendencyKey))
-                    }
-                  />
-                ))}
-              </ul>
-            </section>
+              {items.map((proposal) => (
+                <ProposalRow
+                  key={proposal.pendencyKey}
+                  proposal={proposal}
+                  pendencies={pendencies}
+                  isChecked={!refusedKeys.has(proposal.pendencyKey)}
+                  onToggle={() =>
+                    toggle([proposal.pendencyKey], refusedKeys.has(proposal.pendencyKey))
+                  }
+                />
+              ))}
+            </Group>
           );
         })}
+        {worstFirst.length > 0 && (
+          <Group
+            title="Descartar"
+            count={worstFirst.length}
+            isAnyOn={isAnyDiscardOn}
+            onToggle={
+              isPending && worstFirst.length > 1
+                ? () =>
+                    toggle(
+                      worstFirst.map(({ bugKey }) => bugKey),
+                      !isAnyDiscardOn,
+                    )
+                : null
+            }
+          >
+            {worstFirst.map((proposal) => (
+              <DiscardRow
+                key={proposal.bugKey}
+                proposal={proposal}
+                bug={bugs.get(proposal.bugKey)}
+                companyId={companyId}
+                isChecked={!refusedKeys.has(proposal.bugKey)}
+                onToggle={() => toggle([proposal.bugKey], refusedKeys.has(proposal.bugKey))}
+              />
+            ))}
+          </Group>
+        )}
       </div>
     </Shell>
   );

@@ -138,7 +138,7 @@ Sessão ativa = `endedAt` nulo e `lastSeenAt` há menos de 15 minutos. Para uma 
 |---|---|---|
 | qualquer | Pendência aberta de tipo `decisao` ou `pergunta` cujo escopo segura a fase atual ou a seguinte (`inicio` até `revisar`; `tarefa` em `executar`; `publicacao` de `conferir` a `publicar`; `subida` em `publicar` e `subir`) | `voce` · `responder_pendencia` (uma por pendência) |
 | qualquer | Pendência aberta de tipo `dependencia` | `terceiros` · `aguardar_terceiros`. Não entra em "Sua vez": a tela mostra em "Esperando terceiros", com o botão "Chegou a resposta", que é como você a resolve |
-| qualquer, com o épico aberto | Pedido respondido e não concluído | `voce` · `ler_pedido`, depois das outras ações suas. O pedido sem resposta não gera ação: vem em `idleRequests`, no Início |
+| qualquer, com o épico aberto | Pedido respondido e não concluído, também no `EP-0` | `voce` · `ler_pedido`, depois das outras ações suas. O pedido sem resposta não gera ação: vem em `idleRequests`, no Início |
 | `planejar` / trabalho | — | `claude` · `planejar` · `/flux:seguir EP-n` |
 | `planejar` / entregue | — | `voce` · `ler_plano` (alvo: `plano-executivo`) e `pedir_revisao`; secundária, `aprovar_sem_revisao` |
 | `revisar` / trabalho | — | `claude` · `revisar` · conversa nova |

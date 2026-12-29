@@ -1,5 +1,6 @@
 import {
   bugInputSchema,
+  discardBatchSchema,
   epicStepsSchema,
   type InputOf,
   type InputSchema,
@@ -167,6 +168,16 @@ export const INPUT_FILES = {
       "Uma proposta por pendência aberta do épico, sempre com motivo. mudancas leva só os campos que mudam, com os nomes de flux pendencia criar.",
       "juntar exige que as duas segurem a mesma coisa, ou que a que sai não segure nada.",
       "Nada muda ao gravar: quem usa o painel aprova uma a uma, ou todas de uma vez.",
+    ],
+  },
+  descartes: {
+    schema: discardBatchSchema,
+    list: "descartes",
+    fields: { descartes: { name: "discards", fields: { bug: "bugKey", motivo: "reason" } } },
+    example: [{ bug: "B-1", motivo: "Só acontece no sistema antigo, que será desligado" }],
+    notes: [
+      "Só em pedido sobre Bugs globais (EP-0), e só bug a fazer ou bloqueado, cada um com o motivo.",
+      "Nada é descartado ao gravar: quem usa o painel aprova um a um, ou todos de uma vez.",
     ],
   },
   passos: {

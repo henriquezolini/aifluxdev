@@ -94,7 +94,7 @@ Três seções, nesta ordem:
    | `/flux:bug <descrição>` | Registrar um defeito que você achou |
    | `/flux:bugs [B-n ...]` | Corrigir os bugs globais marcados "corrigir agora", ou os citados. Com `conferir` ou `publicar` na frente, faz essas etapas |
    | `/flux:mudar EP-n <o que mudar>` | Pedir alteração, decisão ou tarefa nova fora das fases |
-   | `/flux:pedir S-n` ou `/flux:pedir EP-n <o que você quer>` | Uma revisão, uma dúvida ou qualquer pedido que não é de uma fase |
+   | `/flux:pedir S-n` ou `/flux:pedir EP-n <o que você quer>`, com `bugs` no lugar da chave para os bugs globais | Uma revisão, uma dúvida ou qualquer pedido que não é de uma fase |
    | `/flux:planejar`, `:revisar`, `:executar`, `:conferir`, `:publicar`, `:subir` | Forçar uma fase específica. No dia a dia, `/flux:seguir` basta |
 
    Acima dos cartões, três linhas: abrir o Claude Code na pasta da empresa; digitar o atalho; para conferir, sempre conversa nova.

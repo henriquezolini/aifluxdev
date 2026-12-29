@@ -50,18 +50,19 @@ export const OPERATIONS = {
   createRequest: {
     who: "ambos",
     label: "Fazer pedido",
-    condition: "texto obrigatório; só em épico aberto, nunca em Bugs globais",
+    condition: "texto obrigatório; em épico aberto ou em Bugs globais",
   },
   answerRequest: {
     who: "sessao",
     label: "Responder pedido",
-    condition: "propostas só para pendência aberta do épico, uma por pendência; nada muda ainda",
+    condition:
+      "propostas só para pendência aberta do épico, uma por pendência; descarte só para bug global a fazer ou bloqueado; nada muda ainda",
   },
   concludeRequest: {
     who: "voce",
     label: "Concluir pedido",
     condition:
-      "aplica só as propostas aprovadas; a de pendência que mudou depois da resposta não é aplicada",
+      "aplica só as propostas aprovadas; a de pendência ou bug que mudou depois da resposta não é aplicada",
   },
   withdrawRequest: { who: "voce", label: "Retirar pedido", condition: "só sem resposta" },
   addNote: {

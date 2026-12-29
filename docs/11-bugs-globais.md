@@ -75,7 +75,8 @@ O que entra aqui no domínio e na API é só o que está nesta lista, com teste.
 - `POST /tarefas/:t/fila` (só você) e `POST /empresas/:c/bugs/fila` em lote. `PATCH /tarefas/:t` aceita, vindo de você, `priority`, `waitingOn`, `group`, `code` e `criticality`: no épico global, priorizar é decisão sua.
 - `GET /empresas/:c/bugs`: filtros `situacao`, `criticidade`, `categoria`, `repo`, `fila`, `espera`, `achadoEm`, `q` (FTS5); ordenação; paginação por cursor. `GET /empresas/:c/bugs/resumo`: contagens por criticidade, categoria, repositório e situação.
 - `nextAction` do `EP-0` e dos lotes: conforme a tabela da etapa 02 (montar lote, publicar lote, enviar pedido, passos, encerrar).
-- CLI: `flux bug listar` ganha os filtros novos. As formas do atalho `/flux:bugs` (`conferir`, `publicar L-n`, `subir L-n`) já existem desde as etapas 04 e 05.
+- Pedido livre (`docs/README.md`, decisão 39): "Pedir ao Claude" no alto da página, o bloco Pedidos quando houver algum, e a resposta com os descartes propostos, do mais crítico ao mais leve, todos marcados. Aprovar descarta os marcados.
+- CLI: `flux bug listar` ganha os filtros novos, e `--tudo` mostra a lista sem corte. As formas do atalho `/flux:bugs` (`conferir`, `publicar L-n`, `subir L-n`) já existem desde as etapas 04 e 05.
 
 ### 2. Página (`/:empresa/bugs`)
 

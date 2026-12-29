@@ -273,6 +273,7 @@ Para cada uma: o conteúdo obrigatório. O texto final é escrito nesta etapa, n
 **`pedir`** (atalho `/flux:pedir`)
 
 - Sem chave: achar o épico no texto, registrar o pedido e pedir a ordem dele. Com a chave (`S-n`): o texto do pedido, as tarefas, onde ler o resto e o que a fase permite. Não altera código. Se virar trabalho, segue as regras de `mudar`.
+- Sobre Bugs globais (`EP-0`): os bugs não vêm na ordem, só a contagem e `flux bug listar --tudo`. Descartar é proposta, com motivo e onde foi conferido; só entra bug a fazer ou bloqueado, e na dúvida ele fica de fora. Não corrige bug.
 - Com pendência aberta: propor manter, reescrever, juntar, responder ou encerrar, com motivo e onde foi conferido. Na dúvida, manter.
 - Como terminar: `flux pedido responder S-n`, com as propostas, e um resumo na conversa. Não começa o trabalho da fase.
 

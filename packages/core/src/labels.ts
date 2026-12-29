@@ -141,7 +141,7 @@ export const PROPOSAL_ACTION_LABELS: Record<ProposalAction, string> = {
 export const PROPOSAL_OUTCOME_LABELS: Record<ProposalOutcome, string> = {
   aplicada: "Aplicada",
   recusada: "Não aprovada",
-  desatualizada: "Não aplicada: a pendência mudou antes da aprovação",
+  desatualizada: "Não aplicada: mudou antes da aprovação",
 };
 
 export const DECISION_SOURCE_LABELS: Record<Decision["source"], string> = {

@@ -12,6 +12,7 @@ import {
 } from "../src/index.ts";
 import {
   accepted,
+  bug,
   epic,
   expectActionableRefusals,
   globalEpic,
@@ -40,31 +41,29 @@ const board = [
 const answer = (proposals: Proposals, patch: Partial<EpicRequest> = {}, pendencies = board) =>
   answerRequest(
     { request: request(patch), pendencies, tasks: [task()] },
-    { answer: "Pronto", proposals },
+    { answer: "Pronto", proposals, discards: [] },
     A,
     NOW,
   );
 const answered = (proposals: Proposals) => accepted(answer(proposals)).request;
 const conclude = (asked: EpicRequest, keys: string[], pendencies: Pendency[] = board) =>
   concludeRequest(
-    { request: asked, pendencies },
+    { request: asked, pendencies, tasks: [] },
     { accepted: keys, answeredAt: asked.answeredAt ?? NOW },
     you,
     LATER,
   );
 
 describe("fazer e retirar", () => {
-  test("você ou uma sessão pede, em épico aberto que não é o de bugs", () => {
+  test("você ou uma sessão pede, em épico aberto ou em bugs globais", () => {
     const state = { epic: epic(), key: "S-1" };
     const mine = accepted(createRequest(state, { text: " Revise " }, you, NOW));
     expect(mine.request).toMatchObject({ status: "aberto", text: "Revise", sessionId: null });
     expect(mine.events).toMatchObject([{ type: "pedido_criado", epicKey: "EP-1" }]);
     expect(accepted(createRequest(state, { text: "x" }, A, NOW)).request.sessionId).toBe("A");
     refused(createRequest(state, { text: " " }, you, NOW), "texto_obrigatorio");
-    refused(
-      createRequest({ ...state, epic: globalEpic() }, { text: "x" }, you, NOW),
-      "pedido_sem_epico",
-    );
+    const bugs = { ...state, epic: globalEpic() };
+    expect(accepted(createRequest(bugs, { text: "x" }, you, NOW)).request.epicKey).toBe("EP-0");
     refused(
       createRequest({ ...state, epic: epic({ closedAt: NOW }) }, { text: "x" }, you, NOW),
       "epico_encerrado",
@@ -89,18 +88,24 @@ describe("fazer e retirar", () => {
 describe("responder", () => {
   test("só uma sessão responde, e nada muda nas pendências", () => {
     const state = { request: request(), pendencies: board, tasks: [] };
-    refused(answerRequest(state, { answer: "x", proposals: [] }, you, NOW), "so_sessao");
-    refused(answerRequest(state, { answer: " ", proposals: [] }, A, NOW), "resposta_obrigatoria");
+    refused(
+      answerRequest(state, { answer: "x", proposals: [], discards: [] }, you, NOW),
+      "so_sessao",
+    );
+    refused(
+      answerRequest(state, { answer: " ", proposals: [], discards: [] }, A, NOW),
+      "resposta_obrigatoria",
+    );
     const done = answered([{ pendencyKey: "P-1", action: "encerrar", reason }]);
     expect(done).toMatchObject({ status: "respondido", answer: "Pronto", sessionId: "A" });
     expect(done.proposals).toMatchObject([{ before: board[0], outcome: null }]);
     const again = answerRequest(
       { ...state, request: done },
-      { answer: "Outra", proposals: [] },
+      { answer: "Outra", proposals: [], discards: [] },
       A,
       LATER,
     );
-    expect(accepted(again).request).toMatchObject({ answer: "Outra", proposals: [] });
+    expect(accepted(again).request).toMatchObject({ answer: "Outra", proposals: [], discards: [] });
   });
 
   test.each<[string, Proposals]>([
@@ -156,7 +161,10 @@ describe("concluir", () => {
   test("regra 7: só você aplica", () => {
     const asked = answered(all);
     const command = { accepted: ["P-1"], answeredAt: NOW };
-    refused(concludeRequest({ request: asked, pendencies: board }, command, A, LATER), "so_voce");
+    refused(
+      concludeRequest({ request: asked, pendencies: board, tasks: [] }, command, A, LATER),
+      "so_voce",
+    );
   });
 
   test("aplica todas de uma vez, e só a respondida vira decisão", () => {
@@ -225,7 +233,10 @@ describe("concluir", () => {
     const asked = answered([{ pendencyKey: "P-1", action: "manter", reason }]);
     refused(conclude(asked, ["P-1"]), "mudou");
     const old = { accepted: [], answeredAt: LATER };
-    refused(concludeRequest({ request: asked, pendencies: board }, old, you, LATER), "mudou");
+    refused(
+      concludeRequest({ request: asked, pendencies: board, tasks: [] }, old, you, LATER),
+      "mudou",
+    );
   });
 });
 
@@ -240,3 +251,78 @@ test("o arquivo de propostas não inventa campo que não veio", () => {
 });
 
 test("toda recusa diz o que fazer", () => expectActionableRefusals(10));
+
+describe("descartes de bugs globais", () => {
+  const legacy = "Só acontece no sistema antigo";
+  const bugs = [
+    bug({ key: "B-1", epicKey: "EP-0" }),
+    bug({ key: "B-2", epicKey: "EP-0", status: "blocked", blockedReason: "Falta acesso" }),
+    bug({ key: "B-3", epicKey: "EP-0", status: "doing", ownerSessionId: "B" }),
+    bug({ key: "B-4", epicKey: "EP-0", status: "done" }),
+  ];
+  const propose = (keys: string[], patch: Partial<EpicRequest> = {}) =>
+    answerRequest(
+      { request: request({ epicKey: "EP-0", ...patch }), pendencies: [], tasks: bugs },
+      {
+        answer: "Pronto",
+        proposals: [],
+        discards: keys.map((bugKey) => ({ bugKey, reason: legacy })),
+      },
+      A,
+      NOW,
+    );
+  const approve = (asked: EpicRequest, keys: string[], tasks = bugs) =>
+    concludeRequest(
+      { request: asked, pendencies: [], tasks },
+      { accepted: keys, answeredAt: asked.answeredAt ?? NOW },
+      you,
+      LATER,
+    );
+
+  test("só o aprovado é descartado, com o motivo no histórico", () => {
+    const asked = accepted(propose(["B-1", "B-2"])).request;
+    expect(asked.discards).toMatchObject([{ bugKey: "B-1", title: "Bug", outcome: null }, {}]);
+    const { tasks, request: done, events } = accepted(approve(asked, ["B-2"]));
+    expect(tasks).toMatchObject([{ key: "B-2", status: "discarded", blockedReason: null }]);
+    expect(done.discards.map(({ outcome }) => outcome)).toEqual(["recusada", "aplicada"]);
+    expect(events).toMatchObject([
+      { type: "tarefa_descartada", summary: `B-2 descartada: ${legacy}` },
+      { type: "pedido_concluido", summary: "S-1 concluído: 1 de 2 propostas aplicadas" },
+    ]);
+  });
+
+  test("bug que mudou ou foi assumido depois da resposta não é descartado", () => {
+    const asked = accepted(propose(["B-1", "B-2"])).request;
+    const now = bugs.map((item) =>
+      item.key === "B-1" ? { ...item, status: "doing" as const, version: item.version + 1 } : item,
+    );
+    const { tasks, request: done } = accepted(approve(asked, ["B-1", "B-2"], now));
+    expect(tasks.map(({ key }) => key)).toEqual(["B-2"]);
+    expect(done.discards.map(({ outcome }) => outcome)).toEqual(["desatualizada", "aplicada"]);
+    refused(approve(asked, ["B-3"]), "mudou");
+  });
+
+  test.each([
+    ["em andamento", ["B-3"], {}],
+    ["em produção", ["B-4"], {}],
+    ["que não existe", ["B-9"], {}],
+    ["repetido", ["B-1", "B-1"], {}],
+    ["em pedido sobre épico", ["B-1"], { epicKey: "EP-1" }],
+  ])("recusa bug %s", (_name, keys, patch) => {
+    refused(propose(keys, patch), "proposta_invalida");
+  });
+
+  test("o arquivo de descartes lê os nomes em português", () => {
+    expect(
+      accepted(
+        readInputFile(
+          "descartes",
+          JSON.stringify([{ bug: "B-1", motivo: legacy }]),
+          "pedido responder",
+        ),
+      ),
+    ).toEqual({
+      discards: [{ bugKey: "B-1", reason: legacy }],
+    });
+  });
+});

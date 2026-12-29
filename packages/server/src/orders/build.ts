@@ -250,7 +250,7 @@ function named(scene: OrderScene, request: OrderRequest, actions: Action[]): Bui
       const roleName = "quem atende um pedido meu";
       const { request: asked } = request;
       if (!asked) {
-        const title = joined(company.name, "pedido sobre um épico");
+        const title = joined(company.name, "pedido livre");
         const values = requestValues(scene, null);
         const next = "flux proximo --ordem pedir S-n";
         return compose(scene, { ...withoutLink, name: nome, title, roleName, values, next }, []);

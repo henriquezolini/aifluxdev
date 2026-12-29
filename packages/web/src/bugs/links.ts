@@ -23,6 +23,9 @@ export const bugsPath = (companyId: string, query: BugQuery = {}): string => {
 
 export const publishPath = (companyId: string): string => `/${companyId}/bugs?visao=publicar`;
 
+export const requestPath = (companyId: string, key: string): string =>
+  `/${companyId}/bugs?pedido=${key}`;
+
 export const releasePath = (companyId: string, key: string): string =>
   `/${companyId}/bugs/lotes/${key}`;
 
@@ -33,11 +36,14 @@ const STEPS: readonly Action["code"][] = ["fazer_passo", "fazer_preparo"];
 
 export function bugActionLink(
   companyId: string,
-  { code, releaseKey }: Action,
+  { code, releaseKey, target }: Action,
 ): { to: string; label: string } {
   if (releaseKey) {
     const label = STEPS.includes(code) ? "Ver o passo" : actionLabel(code);
     return { to: releasePath(companyId, releaseKey), label };
+  }
+  if (target?.kind === "pedido") {
+    return { to: requestPath(companyId, target.ref), label: actionLabel(code) };
   }
   if (code === "montar_lote") return { to: publishPath(companyId), label: "Montar lote" };
   if (code === "aprovar_bugs") {

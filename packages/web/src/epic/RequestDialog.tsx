@@ -9,6 +9,17 @@ import { FormError } from "./FormError.tsx";
 
 export const requestCommand = (key: string): string => `/flux:pedir ${key}`;
 
+const HINTS = {
+  normal: (key: string) =>
+    `O Claude lê o pedido junto com as tarefas, pendências, decisões e documentos de ${key}, e responde sem mudar a fase.`,
+  global: () =>
+    "O Claude lê os bugs e o código, e responde sem corrigir nada. Descarte de bug vem como proposta, para você aprovar.",
+};
+const EXAMPLES = {
+  normal: "Revise as pendências abertas e diga quais ainda fazem sentido.",
+  global: "Revise os bugs e proponha descartar os que só acontecem no sistema antigo.",
+};
+
 export function RequestDialog({ epic, onClose }: { epic: Epic; onClose: () => void }) {
   const [text, setText] = useState("");
   const [isMissing, setMissing] = useState(false);
@@ -71,13 +82,13 @@ export function RequestDialog({ epic, onClose }: { epic: Epic; onClose: () => vo
       >
         <Field
           label="O que você quer"
-          hint={`O Claude lê o pedido junto com as tarefas, pendências, decisões e documentos de ${epic.key}, e responde sem mudar a fase.`}
+          hint={HINTS[epic.kind](epic.key)}
           error={isMissing && "Escreva o pedido."}
         >
           <Textarea
             value={text}
             height="min-h-32 max-h-96"
-            placeholder="Revise as pendências abertas e diga quais ainda fazem sentido."
+            placeholder={EXAMPLES[epic.kind]}
             onChange={({ target }) => {
               setText(target.value);
               setMissing(false);

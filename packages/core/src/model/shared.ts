@@ -3,6 +3,7 @@ import { z } from "zod";
 export const timestampSchema = z.iso.datetime({ offset: true });
 export const epicKeySchema = z.string().regex(/^EP-\d+$/);
 export const taskKeySchema = z.string().regex(/^[TB]-\d+$/);
+export const bugKeySchema = z.string().regex(/^B-\d+$/);
 export const pendencyKeySchema = z.string().regex(/^P-\d+$/);
 export const decisionKeySchema = z.string().regex(/^D-\d+$/);
 export const releaseKeySchema = z.string().regex(/^L-\d+$/);

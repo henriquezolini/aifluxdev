@@ -128,7 +128,10 @@ export function namedOrder(
   const asked =
     query.pedido === undefined ? null : ctx.store.requests.find(companyId, query.pedido);
   if (query.pedido !== undefined && !asked) {
-    return notFound(`Pedido ${query.pedido}`, "veja os pedidos do épico: flux pedido listar EP-n");
+    return notFound(
+      `Pedido ${query.pedido}`,
+      "veja os pedidos: flux pedido listar EP-n (bugs globais: EP-0)",
+    );
   }
   const epicKey = asked?.epicKey ?? query.epico ?? GLOBAL_EPIC_KEY;
   const epic = ctx.store.epics.find(companyId, epicKey);

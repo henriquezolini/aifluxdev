@@ -3,6 +3,7 @@ import {
   followOrder,
   requestAnswerSchema,
   requestInputSchema,
+  requestPlace,
 } from "@flux/core";
 import { type Route, route } from "../http/route.ts";
 import {
@@ -42,13 +43,13 @@ export const requestRoutes: readonly Route[] = [
   ),
   route.post(
     "/pedidos/:s/responder",
-    "Grava a resposta, com `proposals` para as pendências; nenhuma é aplicada. Sessão",
+    "Grava a resposta, com `proposals` para as pendências e `discards` para os bugs globais; nenhuma é aplicada. Sessão",
     async ({ ctx, scope, param, body }) => {
       const input = await body(requestAnswerSchema);
       return input.ok ? giveAnswer(ctx, scope, param("s"), input.value) : input;
     },
     ({ request }) =>
-      `resuma a resposta nesta conversa e diga que ela está na tela, em ${request.epicKey}. O pedido termina aqui.`,
+      `resuma a resposta nesta conversa e diga que ela está na tela, em ${requestPlace(request.epicKey)}. O pedido termina aqui.`,
   ),
   route.post(
     "/pedidos/:s/concluir",

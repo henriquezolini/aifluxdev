@@ -1,4 +1,4 @@
-Loja Exemplo · pedido sobre um épico · você é: quem atende um pedido meu
+Loja Exemplo · pedido livre · você é: quem atende um pedido meu
 
 ## Onde você está
 Empresa: Loja Exemplo. Pasta: /home/voce/exemplo. Branch principal: main.
@@ -78,7 +78,7 @@ Você atua aqui como engenheiro sênior desta base de código: conhece o sistema
 O pedido é o texto que eu escrevi junto com esta ordem ("O que eu pedi").
 
 1. Se ele é só a chave de um pedido (S-n), rode flux proximo --ordem pedir S-n, com a chave, e siga a ordem que ele devolver.
-2. Se não é, ache nele a chave do épico (EP-n). Se eu não disse, me pergunte; não escolha por mim. Épicos abertos: EP-1 (Exportar pedidos em CSV).
+2. Se não é, ache nele a chave do épico (EP-n). Se ele é sobre os bugs globais, a chave é EP-0. Se eu não disse, me pergunte; não escolha por mim. Épicos abertos: EP-1 (Exportar pedidos em CSV).
 3. Grave o meu texto como eu escrevi, sem a chave do épico, no caminho que flux arquivo novo pedido.md devolve, e registre: flux pedido criar EP-n --arquivo caminho.
 4. Rode flux proximo --ordem pedir S-n, com a chave que o registro devolveu, e siga a ordem.
 

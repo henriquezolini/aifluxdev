@@ -62,7 +62,7 @@ Códigos de saída: `0` ok, `1` recusado por regra, `2` uso errado, `3` painel f
 | `flux tarefa editar T --arquivo tarefa.json` | Edita campos livres |
 | `flux pendencia criar EP --arquivo pendencia.json` | — |
 | `flux pedido criar EP "texto"` | Aceita `--arquivo`, que é como o atalho o usa |
-| `flux pedido responder S-n --arquivo resposta.md [--propostas propostas.json]` | Pode ser repetido até você concluir; vale a última resposta |
+| `flux pedido responder S-n --arquivo resposta.md [--propostas propostas.json] [--descartes descartes.json]` | Pode ser repetido até você concluir; vale a última resposta |
 | `flux decisao registrar EP "texto"` | — |
 | `flux fase entregar EP "nota"` | Entrega a fase atual |
 

@@ -151,6 +151,7 @@ export const request = (patch: Partial<EpicRequest> = {}): EpicRequest => ({
   answer: null,
   answeredAt: null,
   proposals: [],
+  discards: [],
   closedAt: null,
   ...patch,
 });

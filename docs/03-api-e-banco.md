@@ -80,7 +80,7 @@ Prefixo `/api`. Corpo e resposta em JSON, validados com os esquemas zod do `core
 | `POST /epicos/:e/bugs` | Cria bug; aplica `classifyBug`; se `origin = global`, cria em `EP-0` com `foundInEpicKey` |
 | `POST /tarefas/:t/transferir-para-global` | Só você |
 | `GET/POST /epicos/:e/pendencias` · `POST /pendencias/:p/resolver` | Resolver é só seu; gera uma `Decision` |
-| `GET/POST /epicos/:e/pedidos` · `GET /pedidos/:s` · `POST /pedidos/:s/responder` · `/concluir` · `/retirar` | Responder é da sessão e não aplica nada. Concluir e retirar são só seus; concluir aplica as propostas aceitas em uma transação e recusa se a resposta mudou depois de lida |
+| `GET/POST /epicos/:e/pedidos` · `GET /pedidos/:s` · `POST /pedidos/:s/responder` · `/concluir` · `/retirar` | `EP-0` recebe pedido sobre os bugs globais. Responder é da sessão e não aplica nada; leva `proposals` (pendências) e, no `EP-0`, `discards` (bugs a fazer ou bloqueados). Concluir e retirar são só seus; concluir aplica as propostas aceitas em uma transação e recusa se a resposta mudou depois de lida |
 | `GET/POST /epicos/:e/decisoes` | Decisão registrada por sessão fica com `source = sessao` |
 | `GET /epicos/:e/documentos` · `POST .../rascunho` · `POST .../documentos` · `GET /documentos/:id` · `GET /documentos/:id/conteudo?v=` | Documentos. As três primeiras existem também em `/lotes/:l/documentos`, para o `pedido-aprovacao` do lote, guardado em `arquivos/<empresa>/<L-n>/` |
 | `GET/POST /epicos/:e/prs` · `PATCH /prs/:id` · `POST /prs/:id/sincronizar` | PRs. `POST` aplica a regra 4c. `sincronizar` lê pelo `gh`. `GET/POST /lotes/:l/prs` faz o mesmo para os PRs de um lote, cada um com o bug dono |

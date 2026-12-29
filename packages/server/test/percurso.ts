@@ -299,6 +299,11 @@ export async function percorrerEpico(cena: Cena, quantas: number): Promise<Percu
     await voce.criar(`/tarefas/${chave}/fila`, { queued: true });
   }
   await nomeada(a, "bugs-globais");
+  await voce.criar("/epicos/EP-0/pedidos", {
+    text: "Descarte os bugs que só acontecem no sistema antigo: ele será desligado.",
+  });
+  await nomeada(a, "pedir-bugs", "nome=pedir&pedido=S-2");
+  await voce.criar("/pedidos/S-2/retirar");
   for (const [chave, repo, branch] of [
     ["B-2", api, "hotfix/total-errado-no-recibo"],
     ["B-3", web, "hotfix/recibo-sem-data"],

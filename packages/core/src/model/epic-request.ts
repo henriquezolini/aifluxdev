@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { pendencySchema } from "./pendency.ts";
 import {
+  bugKeySchema,
   epicKeySchema,
   pendencyKeySchema,
   requestKeySchema,
@@ -40,6 +41,14 @@ export const proposalSchema = z.object({
   outcome: z.enum(PROPOSAL_OUTCOMES).nullable(),
 });
 
+export const discardProposalSchema = z.object({
+  bugKey: bugKeySchema,
+  reason: z.string().min(1),
+  title: z.string(),
+  version: z.int().min(1),
+  outcome: z.enum(PROPOSAL_OUTCOMES).nullable(),
+});
+
 export const epicRequestSchema = z.object({
   key: requestKeySchema,
   epicKey: epicKeySchema,
@@ -50,6 +59,7 @@ export const epicRequestSchema = z.object({
   answer: z.string().nullable(),
   answeredAt: timestampSchema.nullable(),
   proposals: z.array(proposalSchema),
+  discards: z.array(discardProposalSchema),
   closedAt: timestampSchema.nullable(),
 });
 
@@ -58,4 +68,5 @@ export type ProposalAction = (typeof PROPOSAL_ACTIONS)[number];
 export type ProposalOutcome = (typeof PROPOSAL_OUTCOMES)[number];
 export type PendencyChanges = z.infer<typeof pendencyChangesSchema>;
 export type Proposal = z.infer<typeof proposalSchema>;
+export type DiscardProposal = z.infer<typeof discardProposalSchema>;
 export type EpicRequest = z.infer<typeof epicRequestSchema>;

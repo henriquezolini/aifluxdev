@@ -109,10 +109,12 @@ export function finishRequest(
     const { store } = ctx;
     const now = ctx.now();
     const pendencies = store.pendencies.ofEpic(company.id, request.epicKey);
-    const concluded = concludeRequest({ request, pendencies }, command, scope.actor, now);
+    const tasks = store.tasks.ofEpic(company.id, request.epicKey);
+    const concluded = concludeRequest({ request, pendencies, tasks }, command, scope.actor, now);
     if (!concluded.ok) return concluded;
     const { value } = concluded;
     for (const pendency of value.pendencies) store.pendencies.update(company.id, pendency);
+    for (const task of value.tasks) store.tasks.update(company.id, task);
     const decided = value.answered.flatMap((pendency) => {
       const change = decisionOf(pendency, store.nextKey(company.id, "D"), scope.actor, now);
       store.decisions.insert(company.id, change.decision);

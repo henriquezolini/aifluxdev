@@ -15,6 +15,7 @@ import { SESSION_ROLES } from "./model/session.ts";
 import {
   agentNameSchema,
   branchNameSchema,
+  bugKeySchema,
   epicKeySchema,
   pendencyKeySchema,
   positiveIntSchema,
@@ -297,12 +298,15 @@ export const proposalInputSchema = z.strictObject({
   changes: pendencyChangesSchema.optional(),
 });
 export const proposalBatchSchema = z.strictObject({ proposals: z.array(proposalInputSchema) });
+export const discardInputSchema = z.strictObject({ bugKey: bugKeySchema, reason: title });
+export const discardBatchSchema = z.strictObject({ discards: z.array(discardInputSchema) });
 export const requestAnswerSchema = z.strictObject({
   answer: text,
   proposals: z.array(proposalInputSchema).default([]),
+  discards: z.array(discardInputSchema).default([]),
 });
 export const concludeRequestSchema = z.strictObject({
-  accepted: z.array(pendencyKeySchema).default([]),
+  accepted: z.array(z.union([pendencyKeySchema, bugKeySchema])).default([]),
   answeredAt: timestampSchema,
 });
 export const noteInputSchema = z.strictObject({ text });

@@ -1,6 +1,6 @@
 ---
-description: Atende um pedido livre sobre o épico, sem sair do fluxo
-argument-hint: "S-n | EP-n o que você quer"
+description: Atende um pedido livre sobre um épico ou os bugs globais, sem sair do fluxo
+argument-hint: "S-n | EP-n o que você quer | bugs o que você quer"
 disable-model-invocation: true
 allowed-tools: Bash(flux *) Bash(FLUX_SESSION=* flux *)
 ---

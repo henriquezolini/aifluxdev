@@ -193,16 +193,19 @@ export const workCommands: readonly Command[] = [
   {
     name: "pedido responder",
     args: [REQUEST, TEXT],
-    options: { propostas: text },
+    options: { propostas: text, descartes: text },
     run: async (flux, input) => {
       const batch = input.find("propostas") && flux.inputFile("propostas", input, "propostas");
+      const discards = input.find("descartes") && flux.inputFile("descartes", input, "descartes");
       const { data, next } = await flux.api.write<RequestReply>(
         `/pedidos/${input.get("pedido")}/responder`,
-        { answer: flux.text(input), ...(batch || {}) },
+        { answer: flux.text(input), ...(batch || {}), ...(discards || {}) },
       );
-      const { key, proposals } = data.request;
+      const { key, proposals, discards: proposed } = data.request;
       const count = plural(proposals.length, "proposta", "propostas");
-      return { data, next, lines: [`${key} respondido, com ${count} para as pendências.`] };
+      const bugs = plural(proposed.length, "descarte proposto", "descartes propostos");
+      const extra = proposed.length > 0 ? ` e ${bugs}` : "";
+      return { data, next, lines: [`${key} respondido, com ${count} para as pendências${extra}.`] };
     },
   },
   {

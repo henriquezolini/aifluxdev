@@ -16,6 +16,7 @@ const LIVRES = [
   /^proximo\b/,
   /^pr padrao\b/,
   /^tarefa ver\b/,
+  /^bug listar --tudo\b/,
   /^ajuda\b/,
   /^$/,
   /--help/,
