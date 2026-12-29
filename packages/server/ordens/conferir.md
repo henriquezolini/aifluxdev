@@ -40,7 +40,8 @@ Branches:
 4. O uso do zero: siga as instruções do repositório em uma pasta limpa e veja se levam ao resultado prometido.
 5. O estado final: conflitos com a {{principal}} e o que falta para usar. Onde houver réplica de produção ou janela de rotina agendada que o trabalho afete, confira também, em leitura.
 {{/se}}
-6. Cada defeito: flux bug criar {{ep}} --arquivo caminho, com arquivo e linha, como reproduzir, criticidade e correção sugerida.
+6. Cada defeito: flux bug criar {{ep}} --arquivo caminho, com arquivo e linha, como reproduzir, criticidade e correção sugerida. O que eu já deixei para depois está em flux bug listar --achado-em {{ep}}: não registre de novo nem use no veredito.
+7. Bug do épico que ainda está "A fazer", mas já não acontece na branch, não reprova a execução: refaça o critério dele e rode flux conferir B-n aprovar "o que executou e o que apareceu".
 
 Limites:
 - Não altere código, commits nem documentos do épico: defeito é descrito, não corrigido. Se alguma branch mudar depois da entrega da execução, o veredito positivo é recusado.

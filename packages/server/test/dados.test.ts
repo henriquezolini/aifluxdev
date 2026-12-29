@@ -123,7 +123,7 @@ test("bugs: o que acontece na principal nasce no EP-0; sem conferir, fica no ép
   expect(codigos(naFila)).toEqual(["claude:corrigir_bugs"]);
   expect(await voce.ler("/epicos/EP-0/tarefas?fila=1")).toHaveLength(1);
   await voce.criar("/tarefas/B-1/fila", { queued: false });
-  await voce.recusado("fila_so_bug_global", "POST", "/tarefas/T-1/fila");
+  await voce.recusado("fila_so_bug", "POST", "/tarefas/T-1/fila");
 });
 
 test("SSE: o cliente recebe a mudança da empresa dele em até 1 s", async () => {

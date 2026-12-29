@@ -146,14 +146,18 @@ test("planejar o bug global é decisão sua, e informar a criticidade a confirma
   refused(plan(bug({ origin: "global", status: "done" }), { priority: 1 }), "tarefa_fechada");
 });
 
-test("corrigir agora é decisão sua e só vale para bug global a fazer", () => {
+test("corrigir agora é decisão sua e só vale para bug a fazer", () => {
   const global = bug({ epicKey: "EP-0", origin: "global" });
   const { task: queued } = accepted(queueBug(global, { queued: true }, you, NOW));
   expect(queued).toMatchObject({ queued: true, version: 2 });
   expect(accepted(queueBug(queued, { queued: true }, you, NOW)).events).toEqual([]);
   accepted(queueBug({ ...queued, status: "done" }, { queued: false }, you, NOW));
   refused(queueBug(global, { queued: true }, A, NOW), "so_voce");
-  refused(queueBug(bug(), { queued: true }, you, NOW), "fila_so_bug_global");
+  const { task: chosen } = accepted(queueBug(bug(), { queued: true }, you, NOW));
+  expect(chosen).toMatchObject({ origin: "epico", queued: true });
+  const moved = accepted(transferBug({ task: chosen, epicTasks: [], order: 1 }, you, NOW)).task;
+  expect(moved).toMatchObject({ epicKey: "EP-0", queued: false });
+  refused(queueBug(task(), { queued: true }, you, NOW), "fila_so_bug");
   refused(queueBug({ ...global, status: "doing" }, { queued: true }, you, NOW), "fila_so_a_fazer");
 });
 

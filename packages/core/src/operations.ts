@@ -35,7 +35,8 @@ export const OPERATIONS = {
   queueBug: {
     who: "voce",
     label: "Marcar para corrigir agora",
-    condition: "só bug global em `todo`; desmarcar vale sempre",
+    condition:
+      "só bug em `todo`; no bug do épico, segura a entrega como um bug alto; desmarcar vale sempre",
   },
   transferBug: {
     who: "voce",

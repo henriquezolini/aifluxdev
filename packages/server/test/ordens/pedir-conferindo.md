@@ -89,7 +89,7 @@ O pedido S-1, sobre EP-1, como eu escrevi:
 Revise as pendências abertas.
 Diga quais ainda fazem sentido.
 
-Faça o que ele pede, e só isso. O trabalho da fase não é seu nesta conversa.
+Faça o que ele pede, e só isso. O trabalho da fase não é seu nesta conversa, a não ser que o passo 3 volte o épico para Executar.
 
 1. Leia o que o pedido precisa: flux situacao EP-1, flux decisao listar EP-1 e flux historico EP-1.
    Os documentos: flux doc listar EP-1 e flux doc ler EP-1 tipo.
@@ -100,7 +100,10 @@ Faça o que ele pede, e só isso. O trabalho da fase não é seu nesta conversa.
 - T-3 · Aguardando conferência · Entrega 3 da exportação · api · depende de T-1
 - T-4 · Aguardando conferência · Validação do conjunto · api · depende de T-1
 2. Confira no código e nos documentos antes de afirmar. Quando não der para conferir, diga isso na resposta.
-3. O épico está em Conferir: analise e registre, sem alterar código nem documento do épico. Esta fase não recebe tarefa nova: defeito vai em flux bug criar EP-1 --arquivo caminho, e pedido de mudança em flux pendencia criar EP-1 --arquivo caminho.
+3. O épico está em Conferir, e o código dele não muda nesta fase. Se o que eu pedi é mudança de código (correção, conflito com a principal, comentário de PR), não altere aqui nem pare para me pedir a volta:
+   - volte o épico: flux fase voltar EP-1 "o que mudou";
+   - registre a tarefa, com critérios, em flux tarefa criar EP-1 --arquivo caminho.
+   Dúvida, análise e revisão não voltam o épico. Defeito que você notar e que eu não pedi para corrigir vai em flux bug criar EP-1 --arquivo caminho.
 
 ### Se o pedido é sobre as pendências
 Você propõe e eu aprovo na tela, todas de uma vez ou uma a uma. Você não resolve nem edita pendência.
@@ -132,4 +135,4 @@ Você propõe e eu aprovo na tela, todas de uma vez ou uma a uma. Você não res
 ## Como terminar
 1. Escreva a resposta em markdown, no caminho que flux arquivo novo resposta.md devolve: a conclusão primeiro, depois o que você encontrou, o que registrou, com as chaves, e o que depende de mim.
 2. Grave: flux pedido responder S-1 --arquivo caminho, e --propostas caminho (o de flux arquivo novo propostas.json) se houver proposta para as pendências. Se eu pedir ajuste nesta conversa, grave de novo: a última resposta vale.
-3. Resuma a resposta aqui, em poucas linhas, e diga que ela espera a minha leitura na tela, em EP-1. Não comece o trabalho da fase.
+3. Resuma a resposta aqui, em poucas linhas, e diga que ela espera a minha leitura na tela, em EP-1. Se você voltou o épico para Executar, continue aqui mesmo: rode flux proximo EP-1 e siga a ordem. Se não voltou, pare.

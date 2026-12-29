@@ -1,6 +1,7 @@
 import { isInGlobalEpic } from "./global-epic.ts";
 import type { BugOrigin, Reproduced } from "./model/bug.ts";
 import type { Company } from "./model/company.ts";
+import type { Epic } from "./model/epic.ts";
 import type { PullRequest } from "./model/pull-request.ts";
 import type { Bug, Criticality, Task, TaskSummary } from "./model/task.ts";
 import { ok, type Result, refuse } from "./result.ts";
@@ -68,6 +69,21 @@ export const canQueue = ({ status }: Pick<TaskSummary, "status">): boolean => st
 
 export const isQueued = (task: TaskSummary): boolean =>
   task.type === "bug" && task.queued && task.status === "todo";
+
+export const holdsDelivery = (task: TaskSummary): boolean =>
+  isBlocking(task) || (isOpenEpicBug(task) && isQueued(task));
+
+export function awaitsChoice(epic: Epic, task: TaskSummary): boolean {
+  return (
+    epic.kind === "normal" &&
+    epic.phase === "executar" &&
+    epic.round > 1 &&
+    task.status === "todo" &&
+    task.workedSessionIds.length === 0 &&
+    isOpenEpicBug(task) &&
+    !holdsDelivery(task)
+  );
+}
 
 export const isWaiting = (task: TaskSummary): boolean =>
   task.type === "bug" && Boolean(task.waitingOn?.trim());

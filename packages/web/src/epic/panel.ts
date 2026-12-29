@@ -29,7 +29,8 @@ export function panelFor(
     (item) => item.code === code && (ref === null || item.target?.ref === ref),
   );
   if (!action) return null;
-  if (action.code === "decidir_bugs_abertos") return { kind: "bugs" };
+  if (action.code === "decidir_bugs_abertos" || action.code === "escolher_bugs")
+    return { kind: "bugs" };
   if (action.target?.kind === "pendencia") return { kind: "pendencia", key: action.target.ref };
   if (action.target?.kind === "pedido") return { kind: "pedido", key: action.target.ref };
   const type = documentOf(action);

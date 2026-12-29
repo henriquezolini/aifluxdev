@@ -1,13 +1,16 @@
 import {
   type Action,
+  awaitsChoice,
   commitGuide,
   DOC_TYPE_LABELS,
+  EPIC_TRANSITIONS,
   type Epic,
   type EpicRequest,
   isBlocking,
   isClosedTask,
   keysWithAgents,
   type NextActionSnapshot,
+  type Phase,
   PR_STATE_LABELS,
   type RepoUsage,
   requestPlace,
@@ -154,7 +157,7 @@ function answeringPullRequests({ snapshot, company }: OrderScene): string | null
 
 const OPEN = ["todo", "doing", "blocked"];
 const isOptional = (task: Task) =>
-  task.type === "bug" && task.status === "todo" && !isBlocking(task);
+  task.type === "bug" && task.status === "todo" && !isBlocking(task) && !task.queued;
 
 function executing(scene: OrderScene, action: Action): Values {
   const { snapshot, events, sessionId } = scene;
@@ -168,6 +171,7 @@ function executing(scene: OrderScene, action: Action): Values {
   return {
     primeiraRodada: isFirstRound,
     outraRodada: !isFirstRound,
+    haEscolha: tasks.some((task) => awaitsChoice(epic, task)),
     plano: documentPathOf(scene, "plano") ?? NOT_WRITTEN,
     motivo: reason ? `O motivo: ${oneLine(reason)}` : "O motivo está em flux historico.",
     conferencia: documentPathOf(scene, "conferencia"),
@@ -179,7 +183,9 @@ function executing(scene: OrderScene, action: Action): Values {
           scene,
           task,
           task.status === "blocked" && oneLine(task.blockedReason ?? ""),
-          isOptional(task) && "opcional: não segura a entrega",
+          awaitsChoice(epic, task)
+            ? "espera a minha escolha: não mexa"
+            : isOptional(task) && "opcional: não segura a entrega",
           refused && `voltou: ${oneLine(refused)}`,
         );
       }),
@@ -373,7 +379,7 @@ export function requestValues(scene: OrderScene, request: EpicRequest | null): V
     lugar: request && requestPlace(epic.key),
     sobreEpico: !isAboutBugs,
     sobreBugs: isAboutBugs,
-    naoContinua: !isAboutBugs && epic.phase !== "publicar" && epic.phase !== "subir",
+    naoContinua: !isAboutBugs && !canReturn(epic.phase),
     bugsAbertos: plural(bugs, "bug aberto", "bugs abertos"),
     semPedido: request === null,
     pedido: request?.key,
@@ -383,6 +389,9 @@ export function requestValues(scene: OrderScene, request: EpicRequest | null): V
     documentos: scene.snapshot.documents.length > 0,
   };
 }
+
+const RETURNABLE: readonly Phase[] = EPIC_TRANSITIONS.returnToExecution.from;
+const canReturn = (phase: Phase): boolean => RETURNABLE.includes(phase);
 
 export function changeValues(scene: OrderScene, epic: Epic | null): Values {
   const phase = epic?.phase;
@@ -397,6 +406,7 @@ export function changeValues(scene: OrderScene, epic: Epic | null): Values {
     aceitaTrabalho: phase !== undefined && WORKABLE.includes(phase),
     emConferencia: phase === "conferir",
     depoisDaConferencia: phase === "publicar" || phase === "subir",
+    podeVoltar: phase !== undefined && canReturn(phase),
     encerrado: phase === "encerrado",
   };
 }

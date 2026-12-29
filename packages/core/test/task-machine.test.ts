@@ -812,3 +812,15 @@ test("as funções não alteram o estado recebido", () => {
 });
 
 test("toda recusa diz o que fazer", () => expectActionableRefusals(300));
+
+test("conferente aprova o bug a fazer que já não acontece na branch, só em Conferir", () => {
+  const open = bug({ criteria: [criterion(1)] });
+  const state = (phase: Epic["phase"]) => taskState({ task: open, epic: epic({ phase }) });
+  const approve = { result: "aprovar", evidence: EVIDENCE } as const;
+  const { task: fixed } = accepted(verify(state("conferir"), approve, B, NOW));
+  expect(fixed.status).toBe("verified");
+  expect(fixed.criteria.every(({ checked, evidence }) => checked && evidence)).toBe(true);
+  refused(verify(state("executar"), approve, B, NOW), "transicao_invalida");
+  const worked = { ...state("conferir"), task: { ...open, workedSessionIds: ["B"] } };
+  refused(verify(worked, approve, B, NOW), "conferente_trabalhou");
+});

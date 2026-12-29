@@ -7,6 +7,7 @@ import {
   type EpicDetail,
   isBlocking,
   isOpenEpicBug,
+  isQueued,
   openBugsByCriticality,
 } from "@flux/core";
 import { Link } from "react-router";
@@ -89,6 +90,7 @@ export function EpicBugs({ detail }: { detail: EpicDetail }) {
             <p className="flex flex-wrap gap-2">
               <CriticalityBadge criticality={bug.criticality} />
               {isBlocking(bug) && <Badge>Impede a entrega</Badge>}
+              {!isBlocking(bug) && isQueued(bug) && <Badge>Corrigir agora</Badge>}
             </p>
           </li>
         ))}

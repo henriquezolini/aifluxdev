@@ -1,4 +1,4 @@
-import { isOpenEpicBug, isQueued, isWaiting } from "./bug-rules.ts";
+import { awaitsChoice, isBlocking, isOpenEpicBug, isQueued, isWaiting } from "./bug-rules.ts";
 import type { EpicSnapshot } from "./epic-machine.ts";
 import { GLOBAL_EPIC_KEY } from "./global-epic.ts";
 import type { Epic } from "./model/epic.ts";
@@ -86,6 +86,12 @@ function isHeld({ key }: Pick<Task, "key">, pendencies: readonly Pendency[]): bo
   return pendencies.some((pendency) => holdsTask(pendency, key));
 }
 
+const isExtraBug = (task: TaskSummary) => task.type === "bug" && !isBlocking(task);
+
+function byUrgency<T extends TaskSummary>(tasks: readonly T[]): T[] {
+  return [...tasks].sort((a, b) => Number(isExtraBug(a)) - Number(isExtraBug(b)) || byOrder(a, b));
+}
+
 function canStart(task: TaskSummary, { tasks, pendencies }: Board): boolean {
   return task.status === "todo" && areDependenciesReady(task, tasks) && !isHeld(task, pendencies);
 }
@@ -95,14 +101,16 @@ function withStatus({ tasks }: EpicSnapshot, ...statuses: Task["status"][]): Tas
 }
 
 function startable(snapshot: EpicSnapshot): Task[] {
-  return withStatus(snapshot, "todo").filter((task) => canStart(task, snapshot));
+  return byUrgency(
+    snapshot.tasks.filter((task) => canStart(task, snapshot) && !awaitsChoice(snapshot.epic, task)),
+  );
 }
 
 export function nextToStart(epic: Epic, board: Board): string | null {
   if (epic.kind === "global" || epic.phase !== "executar" || epic.phaseState !== "trabalho")
     return null;
-  const ready = board.tasks.filter((task) => canStart(task, board));
-  return [...ready].sort(byOrder)[0]?.key ?? null;
+  const ready = board.tasks.filter((task) => canStart(task, board) && !awaitsChoice(epic, task));
+  return byUrgency(ready)[0]?.key ?? null;
 }
 
 export function inPublicationOrder(bugs: Task[]): Task[] {
@@ -239,6 +247,12 @@ function openBugs(snapshot: EpicSnapshot): Bug[] {
   return snapshot.tasks.filter(isOpenEpicBug);
 }
 
+const bugsToChoose = ({ epic, tasks }: EpicSnapshot): Task[] =>
+  tasks.filter((task) => awaitsChoice(epic, task)).sort(byOrder);
+
+const withoutChoices = (snapshot: EpicSnapshot, ...statuses: Task["status"][]): Task[] =>
+  withStatus(snapshot, ...statuses).filter((task) => !awaitsChoice(snapshot.epic, task));
+
 function keys(tasks: Task[], limit = 5): string {
   const names = tasks.slice(0, limit).map((task) => task.key);
   const rest = tasks.length - names.length;
@@ -322,6 +336,24 @@ const EPIC_ACTIONS = {
       },
     ],
   },
+  escolher_bugs: {
+    actor: "voce",
+    build: ({ snapshot }) => {
+      const bugs = bugsToChoose(snapshot);
+      const holding = snapshot.tasks.filter(isBlocking);
+      const already =
+        holding.length === 0
+          ? "Nenhum bug impede a entrega."
+          : `${keys(holding)} ${holding.length === 1 ? "impede a entrega e fica" : "impedem a entrega e ficam"} com o Claude.`;
+      return [
+        {
+          title: `Escolher o que corrigir agora: ${plural(bugs.length, "bug opcional", "bugs opcionais")}`,
+          detail: `${already} ${bugs.length === 1 ? "Este pode" : "Estes podem"} ficar para depois: ${keys(bugs)}.`,
+          target: { kind: "tarefa", ref: bugs[0]?.key ?? "" },
+        },
+      ];
+    },
+  },
   executar: {
     actor: "claude",
     role: "executar",
@@ -344,7 +376,7 @@ const EPIC_ACTIONS = {
     role: "executar",
     command: follow,
     build: ({ snapshot }) => {
-      const stuck = withStatus(snapshot, "blocked", "todo");
+      const stuck = withoutChoices(snapshot, "blocked", "todo");
       const first = stuck[0];
       if (!first) return [];
       return [
@@ -618,7 +650,7 @@ const canExecute = (snapshot: NextActionSnapshot) =>
   withStatus(snapshot, "doing").length > 0 || startable(snapshot).length > 0;
 
 function isStuckWithoutAnswer(snapshot: NextActionSnapshot): boolean {
-  const stuck = withStatus(snapshot, "blocked", "todo");
+  const stuck = withoutChoices(snapshot, "blocked", "todo");
   if (canExecute(snapshot) || stuck.length === 0) return false;
   return !stuck.some((task) => isHeld(task, snapshot.pendencies));
 }
@@ -665,6 +697,13 @@ export const NEXT_ACTION_RULES: readonly NextActionRule<EpicActionCode, EpicView
     condition: "Sem pendência de início",
     codes: ["aprovar_plano"],
     applies: at("revisar", "entregue", isFree("inicio")),
+  },
+  {
+    place: "executar / trabalho",
+    condition:
+      "Da segunda rodada em diante, há bug a fazer que não impede a entrega e que você ainda não escolheu",
+    codes: ["escolher_bugs"],
+    applies: at("executar", null, (snapshot) => bugsToChoose(snapshot).length > 0),
   },
   {
     place: "executar / trabalho",

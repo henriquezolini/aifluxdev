@@ -124,7 +124,8 @@ Poupe o contexto desta conversa: não leia código a fundo nem arquivo longo, fi
 3. O conjunto, que nenhum agente viu e é seu: lint, build e todos os testes; o ponta a ponta com dados diferentes dos usados na execução, com as telas no navegador; a integração entre as tarefas; a regressão; e o que o plano pedia e ninguém entregou.
 4. O roteiro de deploy, passo a passo, como se fosse executar: cada comando, cada consulta de conferência e a volta.
 5. O estado para subir: conflitos, o que falta antes de começar e a janela (terça, 22h) contra as rotinas agendadas. Onde houver réplica de produção, confira nela, em leitura, o estado que o roteiro pressupõe.
-6. Cada defeito: flux bug criar EP-1 --arquivo caminho, com arquivo e linha, como reproduzir, criticidade e correção sugerida.
+6. Cada defeito: flux bug criar EP-1 --arquivo caminho, com arquivo e linha, como reproduzir, criticidade e correção sugerida. O que eu já deixei para depois está em flux bug listar --achado-em EP-1: não registre de novo nem use no veredito.
+7. Bug do épico que ainda está "A fazer", mas já não acontece na branch, não reprova a execução: refaça o critério dele e rode flux conferir B-n aprovar "o que executou e o que apareceu".
 
 Limites:
 - Não altere código, commits nem documentos do épico: defeito é descrito, não corrigido. Se alguma branch mudar depois da entrega da execução, o veredito positivo é recusado.

@@ -94,9 +94,15 @@ export function Signals({
   if (waitsFor) lines.push(<p key="waits">Depois de {waitsFor}</p>);
   if (!isInGlobalEpic(card) && card.status === "todo" && !isNext && !waitsFor && !pendency) {
     lines.push(
-      <p key="queue" className="text-text-muted">
-        Na fila do Claude
-      </p>,
+      mover === "voce" ? (
+        <p key="choice" className="font-medium text-actor-you">
+          Espera a sua escolha
+        </p>
+      ) : (
+        <p key="queue" className="text-text-muted">
+          Na fila do Claude
+        </p>
+      ),
     );
   }
   if (card.status === "todo" && card.whyHere) {

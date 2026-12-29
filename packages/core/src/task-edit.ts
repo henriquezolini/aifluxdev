@@ -192,11 +192,11 @@ export function queueBug(
 ): Result<TaskChange> {
   const allowed = requireOperator("queueBug", actor, task.key);
   if (!allowed.ok) return allowed;
-  if (!isGlobalBug(task)) {
+  if (task.type !== "bug") {
     return refuse(
-      "fila_so_bug_global",
-      `${task.key} não é bug global.`,
-      "escolha o bug na tela, em Bugs globais.",
+      "fila_so_bug",
+      `${task.key} não é bug.`,
+      `veja a tarefa na tela, em ${task.key}.`,
     );
   }
   if (task.queued === command.queued) return ok({ task, events: [] });
@@ -249,6 +249,7 @@ export function transferBug(
   const patch = {
     epicKey: GLOBAL_EPIC_KEY,
     origin: "global",
+    queued: false,
     foundInEpicKey: task.epicKey,
     status: "todo",
     order,

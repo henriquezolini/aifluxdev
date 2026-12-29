@@ -127,10 +127,10 @@ export function NextStrip({
         </Button>
       );
     }
-    if (code === "decidir_bugs_abertos") {
+    if (code === "decidir_bugs_abertos" || code === "escolher_bugs") {
       return (
         <Button variant="primary" onClick={() => onOpen({ kind: "bugs" })}>
-          {title}
+          {code === "escolher_bugs" ? "Escolher bugs" : title}
         </Button>
       );
     }

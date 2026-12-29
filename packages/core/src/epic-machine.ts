@@ -1,5 +1,5 @@
 import { requireSession, requireYou } from "./actor-rules.ts";
-import { isBlocking, isOpenEpicBug, isOpenTask } from "./bug-rules.ts";
+import { holdsDelivery, isBlocking, isOpenEpicBug, isOpenTask } from "./bug-rules.ts";
 import { DOC_TYPE_LABELS, PHASE_LABELS, VERDICT_LABELS } from "./labels.ts";
 import type { Actor } from "./model/actor.ts";
 import { DEPLOY_STEP_KINDS, type DeployStep } from "./model/deploy-step.ts";
@@ -154,7 +154,7 @@ export const EPIC_TRANSITIONS = {
     effect: "passo conferido",
   },
   returnToExecution: {
-    from: ["publicar", "subir"],
+    from: ["conferir", "publicar", "subir"],
     state: null,
     who: "ambos",
     label: "Voltar para execução",
@@ -190,6 +190,7 @@ function describeNext(epic: Epic): string {
     .filter(
       (rule) =>
         rule.who !== "sessao" &&
+        !(rule.who === "ambos" && epic.phase === "conferir") &&
         rule.from.includes(epic.phase) &&
         (rule.state === null || rule.state === epic.phaseState),
     )
@@ -349,7 +350,7 @@ function missingForExecution(snapshot: EpicSnapshot): Missing[] {
   const tasks = activeTasks(snapshot);
   const running = tasks.filter((task) => task.status === "doing" || task.status === "blocked");
   const waiting = tasks.filter(
-    (task) => task.status === "todo" && (task.type === "etapa" || isBlocking(task)),
+    (task) => task.status === "todo" && (task.type === "etapa" || holdsDelivery(task)),
   );
   return [
     ...missingTasks(running, (task) =>
@@ -561,7 +562,7 @@ export function askPlanChanges(
 }
 
 function holdsVerdict(task: Task): boolean {
-  if (task.status === "todo") return task.type === "etapa" || isBlocking(task);
+  if (task.status === "todo") return task.type === "etapa" || holdsDelivery(task);
   return isOpenTask(task);
 }
 

@@ -130,6 +130,8 @@ const ACCEPTED: Record<string, string> = {
   "markStepDone subir/entregue": "=",
   "checkStep subir/trabalho": "=",
   "checkStep subir/entregue": "=",
+  "returnToExecution conferir/trabalho": "executar/trabalho",
+  "returnToExecution conferir/entregue": "executar/trabalho",
   "returnToExecution publicar/trabalho": "executar/trabalho",
   "returnToExecution publicar/entregue": "executar/trabalho",
   "returnToExecution subir/trabalho": "executar/trabalho",
@@ -581,7 +583,7 @@ test("regra 18a: a volta para execução sobe a rodada, e PRs e passos ficam", (
 test("regra 18a: a sessão volta sozinha até o primeiro passo da subida ser feito", () => {
   const prep = step(1, { kind: "preparo", doneAt: NOW });
   const conflict = { reason: "Conflito" };
-  for (const phase of ["publicar", "subir"] as const) {
+  for (const phase of ["conferir", "publicar", "subir"] as const) {
     const state = at(phase, "trabalho", { steps: [prep, step(1)] });
     const { epic: back, events } = accepted(returnToExecution(state, conflict, A, NOW));
     expect(back).toMatchObject({ phase: "executar", round: 2, verdict: null });
@@ -591,7 +593,7 @@ test("regra 18a: a sessão volta sozinha até o primeiro passo da subida ser fei
   const started = at("subir", "trabalho", { steps: [prep, step(1, { doneAt: NOW })] });
   refused(returnToExecution(started, conflict, A, NOW), "subida_em_andamento");
   accepted(returnToExecution(started, conflict, you, NOW));
-  refused(returnToExecution(at("conferir", "trabalho"), conflict, A, NOW), "transicao_invalida");
+  refused(returnToExecution(at("executar", "trabalho"), conflict, A, NOW), "transicao_invalida");
 });
 
 test("reabrir exige motivo e uma fase da trilha", () => {

@@ -25,6 +25,9 @@ Para cada defeito, escreva o teste que o teria pego e veja-o falhar antes de cor
 {{fechadas}}
 {{/se}}
 {{agora}}
+{{#se haEscolha}}
+Bug marcado "espera a minha escolha" não é seu ainda: eu decido na tela, em {{ep}}, se ele entra agora ou fica para depois. Não o assuma. Quando o resto estiver pronto e ainda houver bug assim, me diga quais são e pare, sem entregar a fase.
+{{/se}}
 {{#se retomada}}
 
 ### Retomar o que outra conversa deixou

@@ -1,5 +1,5 @@
 import { requireSession, requireYou } from "./actor-rules.ts";
-import { canClaimGlobalBug } from "./bug-rules.ts";
+import { canClaimGlobalBug, isOpenEpicBug } from "./bug-rules.ts";
 import { isMeaningfulEvidence, requireEvidence } from "./evidence.ts";
 import { checkGitFacts, checkTaskBranch, type GitFacts } from "./git-rules.ts";
 import { PHASE_LABELS } from "./labels.ts";
@@ -903,14 +903,41 @@ export function verify(
   now: Timestamp,
 ): Result<TaskChange> {
   const approving = command.result === "aprovar";
-  const gate = enter(state, approving ? "verifyApprove" : "verifyReject", actor);
+  const { task, epic } = state;
+  const isAlreadyFixed =
+    approving && task.status === "todo" && isOpenEpicBug(task) && epic.phase === "conferir";
+  const gate = enter(
+    isAlreadyFixed ? { task: { ...task, status: "review" } } : state,
+    approving ? "verifyApprove" : "verifyReject",
+    actor,
+  );
   if (!gate.ok) return gate;
-  const { task } = state;
   if (gate.value.repeated) return unchanged(task);
 
   if (command.result === "aprovar") {
     const evidence = requireEvidence(command.evidence, `flux conferir ${task.key} aprovar`);
     if (!evidence.ok) return evidence;
+    if (isAlreadyFixed) {
+      return changeTask(
+        task,
+        {
+          status: "verified",
+          criteria: task.criteria.map((criterion) => ({
+            ...criterion,
+            checked: true,
+            evidence: evidence.value,
+            checkedBySessionId: gate.value.sessionId,
+            checkedAt: now,
+          })),
+        },
+        {
+          type: "tarefa_conferida",
+          summary: `${task.key} conferida, já corrigida na branch: ${evidence.value}`,
+        },
+        actor,
+        now,
+      );
+    }
     return changeTask(
       task,
       { status: "verified" },

@@ -91,7 +91,7 @@ Recebe o épico e um resumo (`EpicSnapshot`: tarefas, pendências, documentos pr
 | `markPrepDone` | Item de preparo marcado | você | Sem conferência. O primeiro passo só é marcado com todos os itens de preparo marcados |
 | `markStepDone` | Passo feito | você | Em ordem |
 | `checkStep` | Passo conferido, com evidência | sessão | Só passo já feito |
-| `returnToExecution` | `publicar` ou `subir`, em qualquer estado → `executar` em `trabalho`, rodada seguinte, com motivo. PRs e passos ficam | você; sessão, só antes do primeiro passo feito | 18a |
+| `returnToExecution` | `conferir`, `publicar` ou `subir`, em qualquer estado → `executar` em `trabalho`, rodada seguinte, com motivo. PRs e passos ficam | você; sessão, só antes do primeiro passo feito | 18a |
 | `closeEpic` | → `encerrado` | você | 18: todos os passos conferidos e nenhum bug do épico aberto |
 | `reopenEpic` | `encerrado` → fase informada | você | Motivo obrigatório |
 
@@ -206,7 +206,7 @@ Testes em `packages/core/test/`, um arquivo por módulo. Obrigatórios:
   - na etapa 03, no servidor: a 10 (a busca), a 20 (todo comando gera evento; nenhuma rota apaga) e, por HTTP, as que têm recusa;
   - na etapa 05, no hook: a 19;
   - a 9a é instrução: é conferida no ensaio (etapa 12), não por teste automático.
-- Épico: bug baixo em `todo` não impede entregar `executar` nem o veredito `ressalvas`, impede `pode-subir` e impede encerrar; `returnToExecution` de `publicar` e de `subir` aumenta a rodada e mantém PRs e passos; `approvePlanWithoutReview` com pendência de início é recusado; veredito positivo com hash de branch diferente do guardado é recusado.
+- Épico: bug baixo em `todo`, sem "corrigir agora", não impede entregar `executar` nem o veredito `ressalvas`, impede `pode-subir` e impede encerrar; `returnToExecution` de `publicar` e de `subir` aumenta a rodada e mantém PRs e passos; `approvePlanWithoutReview` com pendência de início é recusado; veredito positivo com hash de branch diferente do guardado é recusado.
 - Tarefa com dois repositórios: entrega recusada com commit em um só. Bug global sem `code` em empresa com `bugRequiresCode`: `claim` recusado.
 - `validateDocument` aceita `## 1. Veredito` e `## Situação atual (17/12/2026)` como os títulos obrigatórios.
 - Evidência (4a): "ok", "Testado.", "funciona conforme esperado" e texto de 39 caracteres são recusados; "pnpm test: 118 arquivos, 956 testes, 0 falhas; GET /v1/itens devolveu 200 com 3 itens" é aceito.

@@ -1,6 +1,7 @@
 import type { EpicDetail } from "@flux/core";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import {
+  bug,
   type Cena,
   conferirTarefa,
   darVeredito,
@@ -77,4 +78,39 @@ test("a sessão volta com o preparo marcado, e não depois do primeiro passo", a
   expect(recusa.next).toContain("na tela de EP-1");
   await voce.criar(voltar, { reason });
   expect((await voce.ler<EpicDetail>("/epicos/EP-1")).epic).toMatchObject({ round: 3 });
+});
+
+test("escolha dos bugs: agora segura a entrega, depois vai para Bugs globais", async () => {
+  const { a, voce } = cena;
+  await a.criar(voltar, { reason });
+  await a.criar("/epicos/EP-1/bugs", bug("Cabeçalho repetido", { happensOnMain: false }));
+  await a.criar("/epicos/EP-1/bugs", bug("Espaço no fim da linha", { happensOnMain: false }));
+  const abertas = async () => (await voce.ler<EpicDetail>("/epicos/EP-1")).nextActions;
+  expect((await abertas()).map(({ code }) => code)).toEqual(["escolher_bugs"]);
+
+  await a.recusado("so_voce", "POST", "/tarefas/B-1/fila", {}, 403);
+  await voce.criar("/tarefas/B-1/fila");
+  await voce.criar("/tarefas/B-2/transferir-para-global");
+  expect(await abertas()).toMatchObject([{ code: "executar", title: "Executar B-1" }]);
+  const { next } = await a.recusado("fase_incompleta", "POST", "/epicos/EP-1/fase/entregar", {
+    note: "Pronto",
+  });
+  expect(next).toContain("B-1");
+});
+
+test("em Conferir, mudança de código pedida volta o épico", async () => {
+  const { a, b, voce } = cena;
+  await a.criar(voltar, { reason });
+  await entregarExecucao(a, "EP-1");
+  await voce.criar("/epicos/EP-1/pedidos", { text: "Junte a principal de novo" });
+  const ordem = await b.ler<{ text: string }>("/empresas/exemplo/ordem?nome=pedir&pedido=S-1");
+  expect(ordem.text).toContain("volte o épico: flux fase voltar EP-1");
+  expect(ordem.text).toContain("rode flux proximo EP-1");
+  const { choices } = await voce.ler<EpicDetail>("/epicos/EP-1");
+  expect(choices.map(({ name }) => name)).not.toContain("voltar-para-execucao");
+  await b.criar(voltar, { reason: "Junção pedida" });
+  expect((await voce.ler<EpicDetail>("/epicos/EP-1")).epic).toMatchObject({
+    phase: "executar",
+    round: 3,
+  });
 });

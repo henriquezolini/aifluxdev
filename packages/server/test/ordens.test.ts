@@ -166,7 +166,10 @@ describe("roteiro completo, em cada estado", () => {
     expect(texto).toContain("### Responder aos PRs");
     expect(texto).toContain("PR #1 de api");
     expect(texto).toContain("mudanças pedidas");
-    expect(texto).toContain("B-1 · A fazer · Espaço sobrando no fim da linha · opcional");
+    expect(texto).toContain(
+      "B-1 · A fazer · Espaço sobrando no fim da linha · espera a minha escolha: não mexa",
+    );
+    expect(texto).toContain('Bug marcado "espera a minha escolha" não é seu ainda');
     expect(texto).not.toContain("- T-1 · ");
   });
 

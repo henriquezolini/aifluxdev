@@ -146,7 +146,11 @@ function markableSteps({ epic, steps }: EpicSnapshot): MarkableSteps {
 
 export function epicDecisions(snapshot: NextActionSnapshot, now: Timestamp): EpicDecisions {
   const { epic, pullRequests } = snapshot;
-  const placed = ENTRIES.filter(([, spec]) => isPlacedFor(epic, spec.transition));
+  const placed = ENTRIES.filter(
+    ([name, spec]) =>
+      isPlacedFor(epic, spec.transition) &&
+      !(name === "voltar-para-execucao" && epic.phase === "conferir"),
+  );
   const mustReturn = returnReason(pullRequests) !== "";
   const blockedActions: BlockedActions = {};
   for (const [name, spec] of placed) {

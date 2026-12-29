@@ -1,3 +1,4 @@
+import { awaitsChoice } from "./bug-rules.ts";
 import type { Epic } from "./model/epic.ts";
 import type { Event } from "./model/event.ts";
 import type { Pendency } from "./model/pendency.ts";
@@ -106,7 +107,9 @@ export function taskDetail(
   const changes = newestFirst.filter(isStatusChange);
   const delivered = changes.find(({ type }) => type === "tarefa_entregue");
   const verified = changes.find(({ type }) => type === "tarefa_conferida");
-  const isVerified = verified && delivered && verified.id > delivered.id;
+  const isVerified =
+    verified &&
+    (delivered ? verified.id > delivered.id : task.status === "verified" || task.status === "done");
   const first = newestFirst.at(-1);
   const roundStart =
     delivered && phaseChanges.find(({ id, after }) => id < delivered.id && after?.round);
@@ -131,7 +134,7 @@ export function taskDetail(
       ? {
           at: verified.at,
           sessionId: sessionOf(verified),
-          evidence: verified.summary.replace(`${task.key} conferida: `, ""),
+          evidence: verified.summary.replace(/^\S+ conferida(, já corrigida na branch)?: /, ""),
         }
       : null,
   };
@@ -184,7 +187,7 @@ function itemsOf<Card extends TaskCard>(
       pendency,
       isNext: card.key === next,
       waitsFor: card.status === "todo" ? unreadyDependencies(card, tasks) : [],
-      mover: moverOf(card.status, pendency),
+      mover: awaitsChoice(epic, card) ? "voce" : moverOf(card.status, pendency),
     };
   });
 }

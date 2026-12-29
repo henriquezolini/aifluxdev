@@ -23,7 +23,7 @@ A mudança é o texto que eu escrevi junto com esta ordem ("O que eu pedi"). Aqu
 5. Se o plano mudou, atualize: flux doc editar {{epico}} plano e flux doc gravar {{epico}} plano.
 {{/se}}
 {{#se emConferencia}}
-4. O épico está em Conferir, que não recebe tarefa nova. Se é defeito, registre com flux bug criar {{epico}} --arquivo caminho; se é pedido novo, com flux pendencia criar {{epico}} --arquivo caminho.
+4. O épico está em Conferir, e o código dele não muda nesta fase. Se é trabalho de código, volte o épico: flux fase voltar {{epico}} "o que mudou". Depois registre a tarefa, com critérios, em flux tarefa criar {{epico}} --arquivo caminho. O trabalho passa por uma conferência nova. Defeito que eu só relatei, sem pedir a correção, vai em flux bug criar {{epico}} --arquivo caminho.
 {{/se}}
 {{#se depoisDaConferencia}}
 4. O épico já foi conferido, e o código dele não muda nesta fase. Se é trabalho de código, volte o épico: flux fase voltar {{epico}} "o que mudou". Depois registre a tarefa, com critérios, em flux tarefa criar {{epico}} --arquivo caminho. Os PRs ficam, e o trabalho passa de novo por conferência em outra conversa e pela minha aprovação.

@@ -251,6 +251,36 @@ describe("executar", () => {
   });
 });
 
+describe("bugs depois da conferência", () => {
+  const high = bug({ key: "B-2", order: 2, criticality: "alta" });
+  const low = bug({ key: "B-1", order: 1, criticality: "baixa" });
+  const round = (tasks: NextActionSnapshot["tasks"], number = 2) =>
+    at("executar", "trabalho", { tasks, epic: epic({ round: number }) });
+
+  test("o que impede a entrega vem antes, e o resto espera a sua escolha", () => {
+    expect(actions(round([low, high]))).toMatchObject([
+      {
+        actor: "voce",
+        code: "escolher_bugs",
+        title: "Escolher o que corrigir agora: 1 bug opcional",
+        detail: "B-2 impede a entrega e fica com o Claude. Este pode ficar para depois: B-1.",
+      },
+      { actor: "claude", code: "executar", title: "Executar B-2" },
+    ]);
+    expect(codes(round([low]))).toEqual(["voce:escolher_bugs"]);
+  });
+
+  test("escolhido para agora vai para o Claude; o que ele já começou não volta a perguntar", () => {
+    expect(codes(round([{ ...low, queued: true }]))).toEqual(["claude:executar"]);
+    expect(codes(round([{ ...low, workedSessionIds: ["A"] }]))).toEqual(["claude:executar"]);
+  });
+
+  test("na primeira rodada nada muda, a não ser a ordem", () => {
+    expect(codes(round([low], 1))).toEqual(["claude:executar"]);
+    expect(actions(round([low, high], 1))[0]?.title).toBe("Executar B-2");
+  });
+});
+
 describe("conferir e publicar", () => {
   test("conferir / trabalho pede conversa nova", () => {
     expect(actions(at("conferir", "trabalho"))).toMatchObject([

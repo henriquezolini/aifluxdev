@@ -103,9 +103,10 @@ Para cada defeito, escreva o teste que o teria pego e veja-o falhar antes de cor
 
 ### Tarefas
 - T-5 · A fazer · Pôr a data no nome do arquivo · api
-- B-1 · A fazer · Espaço sobrando no fim da linha · opcional: não segura a entrega
+- B-1 · A fazer · Espaço sobrando no fim da linha · espera a minha escolha: não mexa
 As outras 4 já foram entregues ou conferidas e não mudam.
 Comece por T-5: flux assumir T-5.
+Bug marcado "espera a minha escolha" não é seu ainda: eu decido na tela, em EP-1, se ele entra agora ou fica para depois. Não o assuma. Quando o resto estiver pronto e ainda houver bug assim, me diga quais são e pare, sem entregar a fase.
 
 ### Esta conversa coordena
 Com duas ou mais tarefas abertas, você não escreve a correção: cada tarefa vai para um agente novo, de uso geral. Assim esta conversa não enche antes do fim da lista. Cada agente conta como uma conversa e tem uma tarefa por vez, que você assume em nome dele ao lançá-lo: flux assumir T-n --agente nome, com um nome para cada um. Tarefas pequenas que mexem no mesmo código podem ir ao mesmo agente, uma depois da outra, cada uma assumida na sua vez. Com uma tarefa só, e pequena, faça você mesmo a parte do agente no ciclo. A ordem das tarefas e a conversa comigo continuam suas.

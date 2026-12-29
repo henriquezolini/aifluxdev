@@ -295,3 +295,48 @@ test("10f: aprovar sem revisão exige motivo", async ({ page, painel }) => {
   await aprovar.click();
   await conferirFase(page, "executar", "Em trabalho");
 });
+
+test("conferência reprovada: você escolhe quais bugs entram agora", async ({ page, painel }) => {
+  const { conferir: key } = EPICOS;
+  const conferente = await painel.sessao("conferente-bugs", key, "conferir");
+  const registrar = (title: string, criticality: string) =>
+    conferente<{ bug: { key: string } }>("POST", `/epicos/${key}/bugs`, {
+      title,
+      criticality,
+      description: "A lista volta **sem o filtro** quando o parâmetro vem no corpo.",
+      happensOnMain: false,
+      criteria: [{ text: "Não acontece mais", howToVerify: "pnpm test" }],
+    });
+  const grave = await registrar("Pagamento recusado some da tela", "alta");
+  const agora = await registrar("Filtro ignorado em consulta com corpo", "media");
+  const depois = await registrar("Acento antigo derruba a busca", "media");
+  await registrar("Limite por endereço junta clientes diferentes", "baixa");
+  await painel.voce("POST", `/epicos/${key}/fase/devolver-conferencia`, {
+    reason: `${grave.bug.key} segue aberto`,
+  });
+
+  await abrirEpico(page, painel, key);
+  await expect(faixa(page)).toContainText("Escolher o que corrigir agora");
+  await expect(faixa(page)).toContainText(grave.bug.key);
+  await capturar(page, "08", "epico-escolher-bugs");
+  await faixa(page).getByRole("button", { name: "Escolher bugs" }).click();
+  const dialogo = page.getByRole("dialog");
+  const item = (chave: string) => dialogo.getByRole("listitem").filter({ hasText: chave });
+  await item(agora.bug.key).getByText("Ver o problema").click();
+  await expect(item(agora.bug.key)).toContainText("sem o filtro");
+  await item(agora.bug.key).getByRole("button", { name: "Corrigir agora" }).click();
+  await expect(item(agora.bug.key).getByRole("button", { name: "Corrigir agora" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await conferirAcessibilidade(page);
+  await capturar(page, "08", "escolher-bugs");
+  await item(depois.bug.key).getByRole("button", { name: "Deixar para depois" }).click();
+  await expect(item(depois.bug.key)).toHaveCount(0);
+  const resto = dialogo.getByRole("button", { name: /^Deixar os \d+ para depois/ });
+  if (await resto.isVisible()) await resto.click();
+  else await dialogo.getByRole("button", { name: "Deixar para depois" }).last().click();
+  await expect(dialogo).toContainText("Todos os bugs foram escolhidos.");
+  await dialogo.getByRole("button", { name: "Fechar" }).last().click();
+  await expect(faixa(page)).toContainText(`Executar ${grave.bug.key}`);
+});

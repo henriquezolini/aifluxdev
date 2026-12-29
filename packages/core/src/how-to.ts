@@ -38,6 +38,7 @@ const ACTION_LABELS: Record<ActionCode, string> = {
   fazer_preparo: "Marquei",
   fazer_passo: "Marquei como feito",
   conferir_passo: "Conferir o passo",
+  escolher_bugs: "Escolher o que corrigir agora",
   decidir_bugs_abertos: "Decidir os bugs abertos",
   encerrar: "Encerrar épico",
   corrigir_bugs: "Corrigir os bugs da fila",
@@ -107,9 +108,9 @@ export function epicReturns(phases: readonly string[]): PathReturn[] {
       text: `Conferência reprovada: o épico volta para ${execution}, na rodada seguinte.`,
     },
     {
-      from: returnToExecution.from,
+      from: returnToExecution.from.filter((phase) => phase !== "conferir"),
       actor: "voce",
-      text: `"${returnToExecution.label}", com o motivo: PR com mudança pedida, conflito ou passo de subida com defeito. Antes do primeiro passo da subida, o Claude também pode voltar.`,
+      text: `"${returnToExecution.label}", com o motivo: PR com mudança pedida, conflito ou passo de subida com defeito. O Claude também pode voltar, de Conferir até antes do primeiro passo da subida.`,
     },
   ] as const;
   return returns
