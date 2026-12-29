@@ -16,22 +16,25 @@ import { Input } from "../ui/Field.tsx";
 import { FileTree } from "./FileTree.tsx";
 import { inDocuments } from "./links.ts";
 import { SendReferences } from "./SendReferences.tsx";
+import { iconOfType } from "./type-icons.ts";
 import { UnreadDot } from "./UnreadDot.tsx";
 
 const ROW = "flex min-h-8 items-center gap-2 rounded-md px-2 py-1";
 
 function MainRow({
-  item: { label, documents },
+  item: { type, label, documents },
   currentId,
 }: {
   item: MainDocument;
   currentId: string | undefined;
 }) {
   const [latest] = documents;
+  const Icon = iconOfType(type);
   if (!latest) {
     return (
-      <li className={cx(ROW, "justify-between text-text-muted")}>
-        {label} <span className="text-xs">não escrito</span>
+      <li className={cx(ROW, "text-text-muted")}>
+        <Icon aria-hidden className="size-4 shrink-0" />
+        <span className="grow">{label}</span> <span className="text-xs">não escrito</span>
       </li>
     );
   }
@@ -44,10 +47,11 @@ function MainRow({
         aria-current={isCurrent ? "page" : undefined}
         className={cx(
           ROW,
-          "font-medium -outline-offset-2",
+          "-outline-offset-2",
           isCurrent ? "bg-accent-soft text-accent" : "hover:bg-surface-sunken",
         )}
       >
+        <Icon aria-hidden className={cx("size-4 shrink-0", !isCurrent && "text-text-muted")} />
         <span className="grow">{label}</span>
         <UnreadDot document={latest} />
       </Link>

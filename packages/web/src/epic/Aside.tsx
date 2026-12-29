@@ -9,11 +9,11 @@ import {
   isOpenEpicBug,
   openBugsByCriticality,
 } from "@flux/core";
-import { FileText } from "lucide-react";
 import { Link } from "react-router";
 import { useBugCount } from "../api/bugs.ts";
 import { bugsPath } from "../bugs/links.ts";
 import { FormattedText } from "../documents/FormattedText.tsx";
+import { iconOfType } from "../documents/type-icons.ts";
 import { formatDateTime, plural } from "../lib/format.ts";
 import { Badge, CriticalityBadge } from "../ui/Badge.tsx";
 import { Key } from "../ui/Key.tsx";
@@ -45,18 +45,21 @@ export function MainDocuments({
   return (
     <Block title="Documentos principais">
       <ul className="divide-y divide-border">
-        {found.map(({ id, type }) => (
-          <li key={id}>
-            <button
-              type="button"
-              onClick={() => onOpen({ kind: "documento", type })}
-              className="flex w-full items-center gap-2 px-4 py-3 text-left font-medium text-accent -outline-offset-2 hover:bg-surface"
-            >
-              <FileText aria-hidden className="size-4 shrink-0" />
-              {DOC_TYPE_LABELS[type]}
-            </button>
-          </li>
-        ))}
+        {found.map(({ id, type }) => {
+          const Icon = iconOfType(type);
+          return (
+            <li key={id}>
+              <button
+                type="button"
+                onClick={() => onOpen({ kind: "documento", type })}
+                className="flex w-full items-center gap-2 px-4 py-3 text-left font-medium text-accent -outline-offset-2 hover:bg-surface"
+              >
+                <Icon aria-hidden className="size-4 shrink-0" />
+                {DOC_TYPE_LABELS[type]}
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </Block>
   );
